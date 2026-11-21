@@ -1,0 +1,11 @@
+{
+  "php_files": 16,
+  "javascript": "passed",
+  "python_ast": "passed",
+  "bash_syntax": "passed",
+  "diff_whitespace": "passed",
+  "compose_qa": "passed",
+  "compose_deployment_source": "passed with placeholder environment, no production access",
+  "nginx_qa": "passed",
+  "nginx_deployment_source": "passed in network-disabled disposable container"
+}

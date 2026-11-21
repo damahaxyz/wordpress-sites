@@ -1,0 +1,18 @@
+{
+  "php": [
+    "includes/class-promotions.php",
+    "includes/class-promotions-admin.php",
+    "includes/class-admin.php",
+    "muti-storefront-plugin.php",
+    "tests/group-shop-manager/promotions-v0512.php"
+  ],
+  "javascript": [
+    "assets/promotions.js",
+    "assets/promotions-admin.js"
+  ],
+  "python": [
+    "scripts/group-shop-manager/check-promotions-v0512-local.py"
+  ],
+  "git_diff_check": true,
+  "result": "passed"
+}

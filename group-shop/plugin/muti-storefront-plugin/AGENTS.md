@@ -1,8 +1,10 @@
 # muti-storefront-plugin 接手约定
 
-继承根 AGENTS.md。先读 README、HANDOFF、ARCHITECTURE、CHANGELOG。当前 0.5.10 本地为单站多品牌，已关闭 Multisite，生产未发布；不得自动上线。
+0.5.12 最新用户授权新增“优惠设置”，中央六标签，覆盖下文旧五标签限制。Promotions／PromotionsAdmin负责逐品牌阶梯满折、活动排期／提示及本店免运门槛；新店满折默认关、免运继承原生。满折排除加购、活动前未税金额取最高档，与手动券互斥；免运自定义模式按全部商品折后未税金额，仍须原生区域启用免费配送。原生券分摊与HPOS订单快照、品牌校验及缓存隔离不可省略。测试使用promotions-v0512新fixture，不播种截图示例到业务店；仅本地，禁止部署。
 
-Brands 管业务范围，不再 switch_to_blog；get_current_blog_id 恒 1。公共商品不直接销售，品牌原生版本独立成交、上架、评论和订单。共享分类、标签及媒体，私有集合／菜单／页面必须标品牌。客户同邮箱多 ID，角色固定；员工显式授权，品牌 Administrator 不等于总管理员。
+继承根 AGENTS.md。先读 README、HANDOFF、ARCHITECTURE、CHANGELOG。当前 0.5.11 本地为单站多品牌，已关闭 Multisite，生产未发布；不得自动上线。
+
+Brands 管业务范围，不再 switch_to_blog；get_current_blog_id 恒 1。公共商品不直接销售，品牌原生版本独立成交、上架、评论和订单。共享分类、标签；媒体按公共／品牌归属管理，私有集合／菜单／页面必须标品牌。客户同邮箱多 ID，角色固定；员工显式授权，品牌 Administrator 不等于总管理员。
 
 原生编辑器／列表优先扩展。中央仅保留概览／品牌设置／商品集合／日志／文档五标签；不恢复退休的订单／评论／客户／主商品发布标签及旧跨站发布、媒体导入、词表同步、用户拆分写入 API。用户最新授权的公共档案和品牌覆盖使用 ProductVersions 原生面板。
 
@@ -33,3 +35,6 @@ Brands 管业务范围，不再 switch_to_blog；get_current_blog_id 恒 1。公
 
 
 - 2026-11-06，0.5.10更名：本插件目录／入口／显示名统一muti-storefront-plugin，附加插件为product-addon-plugin 3.8.5；保留GSM／GroupShop、TROVESIA／Trovesia及业务数据键／接口，后台旧slug为受控隐藏兼容跳转。trovesia-channel本地禁用且源码保留，默认页脚入口按实际加载状态隐藏。QA私有目录／项目／脚本分组仍group-shop-manager-qa／group-shop-manager，不创建新数据库卷或重跑旧安装器。27运行／数据＋43 HTTP检查通过，九表哈希及用户资料／权限／会话与七品牌业务配置保留，测试登录仅正常更新wc_last_active活动日期；未发布生产。
+
+
+- 2026-11-06，0.5.11／media-manager-plugin 0.1.0：用户最新授权覆盖“图片不隔离”。公共与七品牌独立逻辑资源根，管理员全库查看不扩编辑权限；文件直出必须经Nginx auth_request和精确路径索引按实际Host授权。外店／未知文件404，公共全店可读；原图、缩略图、编辑备份、HEAD／Range受控，后台预览走所属域名。商品／页面／Logo／集合只用公共或自身图片，跨根移动禁用。72原附件显式归公共，8根目录448索引，ID和文件保留。22运行、213HTTP与5停用门禁检查通过并按清单清理合成资料；仅本地，禁止自动部署。详见独立插件README及qa/media-manager-v010/，旧WPMF未采用。

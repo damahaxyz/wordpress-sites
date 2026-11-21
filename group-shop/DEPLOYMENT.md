@@ -1,8 +1,9 @@
 # Group Shop 部署记录
 
-> 当前 muti-storefront-plugin 本地已升级 0.5.10 单站多品牌并关闭 Multisite；生产未发布。当前状态和专用本地启动／迁移／回滚请读 [插件 HANDOFF](plugin/muti-storefront-plugin/docs/HANDOFF.md) 与 [OPERATIONS](plugin/muti-storefront-plugin/docs/OPERATIONS.md)。下文为原项目／历史部署说明，不是本次部署授权。
+> 当前 muti-storefront-plugin 本地已升级 0.5.11 单站多品牌并关闭 Multisite；生产未发布。当前状态和专用本地启动／迁移／回滚请读 [插件 HANDOFF](plugin/muti-storefront-plugin/docs/HANDOFF.md) 与 [OPERATIONS](plugin/muti-storefront-plugin/docs/OPERATIONS.md)。下文为原项目／历史部署说明，不是本次部署授权。
 
 > 2026-11-06 本地插件已更名为 muti-storefront-plugin 0.5.10 与 product-addon-plugin 3.8.5；trovesia-channel 保持禁用、源码保留。目录／入口／后台／挂载及维护引用已更新，生产未发布。
+> 2026-11-06 新增并本地启用 media-manager-plugin 0.1.0，公共／品牌资源目录与uploads按Host隔离；主插件0.5.11。72原附件归公共且ID／文件保留。文档见 [媒体插件](plugin/media-manager-plugin/README.md)，验收见 qa/media-manager-v010/。Nginx门禁、内部auth PHP挂载和数据初始化必须配套；未来发布需另行授权和迁移方案，不能只上传插件或直接执行历史部署脚本。
 
 部署日期：2026-11-02 至 2026-11-03，Asia/Taipei。
 

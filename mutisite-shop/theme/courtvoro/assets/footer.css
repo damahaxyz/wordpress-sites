@@ -1,0 +1,99 @@
+/* Shared footer: warm charcoal, quiet navigation and the store's court orange. */
+.hv-footer {
+	border-top: 3px solid var(--hv-orange);
+	background: var(--hv-ink);
+	color: #bbb5ae;
+}
+.hv-footer .cv-footer-grid {
+	display: grid;
+	grid-template-columns: 1.5fr .75fr 1fr 1fr .9fr;
+	gap: 32px;
+	padding-block: 56px 48px;
+}
+.cv-footer-grid > * { min-width: 0; }
+.hv-footer .hv-brand svg { width: 214px; max-width: 100%; }
+.cv-footer-tagline {
+	margin: 25px 0 12px;
+	color: var(--hv-paper);
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -.025em;
+	line-height: 1.35;
+}
+.cv-footer-intro {
+	max-width: 34ch;
+	margin: 0;
+	font-size: .875rem;
+	line-height: 1.85;
+}
+.hv-footer .cv-footer-story {
+	display: inline-flex;
+	align-items: center;
+	gap: 20px;
+	min-height: 44px;
+	margin-top: 14px;
+	color: var(--hv-orange);
+	font-size: .875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.cv-footer-story span { font-size: 1.15rem; }
+.cv-footer-nav h2 {
+	margin: 3px 0 20px;
+	color: var(--hv-paper);
+	font-size: .875rem;
+	font-weight: 700;
+	letter-spacing: .025em;
+	line-height: 1.5;
+}
+.hv-footer .cv-footer-nav > ul {
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.hv-footer .cv-footer-nav li { margin: 0; padding: 0; }
+.hv-footer .cv-footer-nav a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding-block: 5px;
+	color: #c8c2bb;
+	font-size: .875rem;
+	line-height: 1.6;
+	text-decoration: none;
+}
+.hv-footer a:hover, .hv-footer a:focus-visible { color: var(--hv-orange); }
+.hv-footer .cv-footer-nav a:hover,
+.hv-footer .cv-footer-story:hover { text-decoration: underline; text-underline-offset: 5px; }
+.hv-footer .cv-footer-teams { padding-block: 32px; border-top: 1px solid #45403a; }
+.hv-footer .cv-footer-teams > ul { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 28px; }
+.hv-footer .hv-footer-meta {
+	align-items: center;
+	gap: 8px 24px;
+	padding-block: 21px;
+	border-color: #45403a;
+	color: #aaa39b;
+	font-size: .75rem;
+	line-height: 1.6;
+}
+@media (max-width: 1050px) {
+	.hv-footer .cv-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+	.cv-footer-brand { grid-column: 1 / -1; padding-bottom: 26px; border-bottom: 1px solid #45403a; }
+	.cv-footer-intro { max-width: 58ch; }
+	.hv-footer .cv-footer-teams > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+	.hv-footer .cv-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; padding-block: 40px 32px; }
+	.hv-footer .cv-footer-teams > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.cv-footer-tagline { margin-top: 20px; }
+	.cv-footer-nav h2 { margin-bottom: 12px; }
+	.hv-footer .cv-footer-nav a { min-height: 44px; }
+}
+@media (max-width: 520px) {
+	.hv-footer .cv-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; padding-top: 32px; }
+	.hv-footer .hv-brand svg { width: 196px; }
+	.hv-footer .cv-footer-teams > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+	.hv-footer .hv-footer-meta { flex-direction: column; align-items: flex-start; padding-block: 20px calc(20px + env(safe-area-inset-bottom)); }
+}

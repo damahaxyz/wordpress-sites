@@ -1,0 +1,105 @@
+/* Homepage: campaign, offers, catalog, teams and store story. */
+.hv-home .hv-hero-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: stretch; }
+.hv-home .hv-hero-copy { align-self: center; padding: clamp(26px, 4.5vw, 64px); }
+.hv-home .hv-hero .hv-kicker { color: #f5ae81; }
+.hv-home .hv-hero h1 { max-width: 9ch; font-size: clamp(2.6rem, 5.6vw, 4.75rem); }
+.hv-hero-description { max-width: 36ch; margin-bottom: 26px; color: #d9d4cf; font-size: 0.98rem; line-height: 1.7; }
+.hv-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
+.hv-hero-team-link { color: var(--hv-paper); font-size: 0.88rem; font-weight: 650; }
+.hv-hero-team-link:hover { color: #f5ae81; }
+.hv-home .hv-hero-media { min-height: 440px; aspect-ratio: auto; }
+.hv-home .hv-hero-media img { object-position: center; }
+.hv-home-offers { padding-top: clamp(30px, 4vw, 48px); }
+.hv-offers-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 24px; margin-bottom: 18px; }
+.hv-offers-heading .hv-kicker { margin: 0; }
+.hv-offers-heading h2 { margin: 0; font-size: clamp(1.3rem, 2.3vw, 1.8rem); }
+.hv-home .hv-kicker { font-size: 0.68rem; letter-spacing: 0.12em; }
+.hv-home-offers ul { display: grid; grid-template-columns: repeat(var(--cv-offer-count, 3), minmax(0, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.hv-home-offers li { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 22px 12px; border: 1px solid #dfcabc; border-radius: 12px; background: #f5ede5; text-align: center; }
+.hv-home-offers li:first-child { border-color: var(--hv-line); background: #efede8; }
+.hv-home-offers li:last-child { background: #f0e1d4; }
+.hv-home-offers li > span:first-child { color: var(--hv-muted); font-size: 0.64rem; font-weight: 750; letter-spacing: 0.1em; }
+.hv-home-offers strong { color: var(--hv-rust); font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.25; }
+.hv-home-offers li > span:last-child { font-size: 0.84rem; }
+.hv-offer-note { margin: 12px 0 0; color: var(--hv-muted); font-size: 0.73rem; text-align: center; }
+.hv-home-assurance { padding-block: 30px; margin-top: 26px; border-block: 1px solid var(--hv-line); }
+.hv-home-assurance ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.hv-home-assurance li { display: flex; align-items: center; justify-content: center; gap: 12px; padding-inline: 12px; font-size: 0.83rem; font-weight: 650; line-height: 1.4; }
+.hv-home-assurance li + li { border-left: 1px solid var(--hv-line); }
+.hv-home-assurance svg { flex: none; width: 30px; height: 30px; color: var(--hv-rust); }
+.hv-home .hv-section-heading .hv-kicker { margin-bottom: 8px; }
+.hv-home .hv-section-heading h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
+.hv-home .woocommerce ul.products { margin-bottom: 0; }
+.hv-section-intro { margin: 0; color: var(--hv-muted); font-size: 0.9rem; }
+.hv-home-teams { background: #f0ede7; }
+.hv-home-team-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.hv-home-team-grid a { display: flex; height: 100%; min-height: 146px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px 10px; border: 1px solid transparent; border-radius: 10px; background: var(--hv-white); color: var(--hv-ink); text-decoration: none; text-align: center; transition: border-color 150ms ease, transform 150ms ease; }
+.hv-home-team-grid a:hover { border-color: #bc8b6b; transform: translateY(-2px); color: var(--hv-rust); }
+.hv-home-team-grid img { display: block; width: 62px; height: 62px; object-fit: contain; }
+.hv-home-team-grid span { max-width: 16ch; font-size: 0.79rem; font-weight: 650; line-height: 1.35; }
+.hv-home-story { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(26px, 4vw, 56px); padding-block: clamp(44px, 6vw, 80px); }
+.hv-story-image { overflow: hidden; border-radius: 14px; }
+.hv-story-image img { display: block; width: 100%; height: auto; }
+.hv-story-copy h2 { max-width: 16ch; font-size: clamp(1.8rem, 3.3vw, 2.6rem); font-weight: 750; }
+.hv-story-copy > p:not(.hv-kicker) { color: var(--hv-muted); font-size: 0.92rem; line-height: 1.8; }
+@media (max-width: 1000px) {
+	.hv-home .hv-hero-copy { padding: 30px; }
+	.hv-home .hv-hero h1 { font-size: clamp(2.4rem, 5.5vw, 3.7rem); }
+	.hv-home-assurance li { font-size: 0.76rem; gap: 9px; padding-inline: 0; }
+	.hv-home-team-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 681px) and (max-width: 880px) {
+	.hv-home .woocommerce ul.products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+	.hv-home-story { grid-template-columns: minmax(0, 1fr); }
+	.hv-story-copy h2 { max-width: none; }
+}
+@media (max-width: 680px) {
+	.hv-home .hv-hero-layout { grid-template-columns: minmax(0, 1fr); }
+	.hv-home .hv-hero-copy { padding: 30px 24px; }
+	.hv-home .hv-hero h1 { max-width: 10ch; font-size: clamp(2.6rem, 10vw, 3.5rem); }
+	.hv-home .hv-hero-media { min-height: 0; aspect-ratio: 5 / 4; }
+	.hv-hero-description { font-size: 0.9rem; margin-bottom: 22px; }
+	.hv-offers-heading { flex-direction: column; align-items: start; gap: 6px; }
+	.hv-home-offers ul { gap: 8px; }
+	.hv-home-offers li { padding: 18px 6px; gap: 7px; }
+	.hv-home-offers li > span:first-child { display: none; }
+	.hv-home-offers strong { font-size: clamp(1.05rem, 4.5vw, 1.5rem); }
+	.hv-home-offers li > span:last-child { font-size: 0.72rem; }
+	.hv-home-assurance { padding-block: 20px; }
+	.hv-home-assurance ul { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.hv-home-assurance li { justify-content: start; font-size: 0.82rem; gap: 14px; }
+	.hv-home-assurance li + li { border-left: 0; }
+	.hv-home-assurance svg { width: 25px; height: 25px; }
+	.hv-home .hv-hero-layout { grid-template-columns: minmax(0, 1fr); }
+	.hv-home .hv-hero-copy { padding: 28px 24px; }
+	.hv-home .hv-hero h1 { max-width: 10ch; font-size: clamp(2.8rem, 12vw, 4rem); }
+	.hv-hero-description { max-width: 36ch; font-size: 0.9rem; margin-bottom: 20px; }
+	.hv-home .hv-hero-media { min-height: 0; aspect-ratio: 3 / 2; }
+	.hv-offers-heading { display: block; }
+	.hv-offers-heading .hv-kicker { margin-bottom: 8px; }
+	.hv-home-offers ul { gap: 7px; }
+	.hv-home-offers li { padding: 18px 7px; gap: 8px; border-radius: 9px; }
+	.hv-home-offers li > span:first-child { display: none; }
+	.hv-home-offers strong { font-size: clamp(1rem, 4.7vw, 1.65rem); }
+	.hv-home-offers li:first-child strong { max-width: 9ch; }
+	.hv-home-offers li > span:last-child { font-size: 0.73rem; }
+	.hv-offer-note { font-size: 0.7rem; line-height: 1.6; }
+	.hv-home-assurance { padding-block: 22px; margin-top: 22px; }
+	.hv-home-assurance ul { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+	.hv-home-assurance li { justify-content: start; font-size: 0.84rem; padding-inline: 8px; gap: 14px; }
+	.hv-home-assurance li + li { border: 0; }
+	.hv-home-assurance svg { width: 25px; height: 25px; }
+	.hv-home .hv-section-heading { align-items: start; gap: 14px; }
+	.hv-home .hv-section-heading h2 { font-size: 1.85rem; }
+	.hv-home .hv-section-heading .hv-text-link { font-size: 0.79rem; }
+	.hv-home-team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+	.hv-home-team-grid a { min-height: 124px; padding: 14px 6px; gap: 10px; border-radius: 8px; }
+	.hv-home-team-grid img { width: 46px; height: 46px; }
+	.hv-home-team-grid span { font-size: 0.7rem; }
+	.hv-home-story { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+	.hv-story-copy h2 { max-width: 18ch; font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.hv-home-team-grid a { transition: none; }
+	.hv-home-team-grid a:hover { transform: none; }
+}

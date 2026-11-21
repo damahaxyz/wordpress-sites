@@ -1,0 +1,13 @@
+<?php
+/** In-memory, read-only-to-business-data production verification. No orders, coupon writes or persistent carts. */
+require_once __DIR__ . '/auto-apply-release-bootstrap.php';
+if(!function_exists('sa_aacscwc_sync_cart_promotion')||sa_aacscwc_old_engine_active()){throw new RuntimeException('Local fork is not the sole engine.');}
+class AAC_Release_Memory_Session extends WC_Session {public function __construct(){$this->_customer_id='aac-release-memory';}public function has_session(){return false;}public function save_data($old_session_key=0){}public function set_customer_session_cookie($set){}}
+$report=['version'=>SA_AACSCWC_PLUGIN_VERSION,'wc'=>WC_VERSION,'sites'=>[]];
+foreach(get_sites(['number'=>0])as$site){switch_to_blog($site->blog_id);try{$ids=sa_aacscwc_configured_coupon_ids();if((int)$site->blog_id===1){sort($ids);if($ids!==[47376,47377]){throw new RuntimeException('Unexpected A selection');}}elseif($ids){throw new RuntimeException('B/C inherited a selection');}if(wp_next_scheduled('mutisite_offers_expired')){throw new RuntimeException('Old cron remains');}$report['sites'][]=['id'=>(int)$site->blog_id,'selected'=>$ids,'offers'=>sa_aacscwc_offer_cards()];}finally{restore_current_blog();}}
+WC()->session=new AAC_Release_Memory_Session();WC()->customer=new WC_Customer(0,true);WC()->cart=new WC_Cart();
+// Read an existing product; clone and change price only in memory.
+$ids=wc_get_products(['status'=>'publish','limit'=>1,'return'=>'ids','type'=>'simple']);if(!$ids){$ids=wc_get_products(['status'=>'publish','limit'=>1,'return'=>'ids','type'=>'variation']);}if(!$ids){throw new RuntimeException('No product for memory cart');}$base=wc_get_product($ids[0]);
+foreach([[98.99,0],[99,14.85],[198.99,29.85],[199,39.8],[250,50],[150,22.5],[98.99,0]]as[$amount,$expected]){$p=clone$base;$p->set_price($amount);$p->set_tax_status('none');WC()->cart->set_cart_contents(['memory'=>['key'=>'memory','product_id'=>$base->get_id(),'variation_id'=>0,'variation'=>[],'quantity'=>1,'data'=>$p,'data_hash'=>wc_get_cart_item_data_hash($p)]]);WC()->cart->calculate_totals();$actual=WC()->cart->get_discount_total();if(abs($actual-$expected)>0.005||count(WC()->cart->get_applied_coupons())>1){throw new RuntimeException('Memory discount mismatch: '.wp_json_encode([$amount,$actual,$expected]));}$report['memory_carts'][]=['subtotal'=>$amount,'discount'=>$actual,'coupon_count'=>count(WC()->cart->get_applied_coupons())];}
+WC()->cart->empty_cart(false);WC()->cart->calculate_totals();if(WC()->cart->get_applied_coupons()){throw new RuntimeException('Empty cart retained coupon');}
+echo wp_json_encode($report,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES).PHP_EOL;

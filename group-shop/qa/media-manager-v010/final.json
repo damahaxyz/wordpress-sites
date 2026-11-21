@@ -1,0 +1,49 @@
+{
+    "passed": 10,
+    "failed": 0,
+    "wordpress": "7.0.4",
+    "woocommerce": "11.1.2",
+    "php": "8.3.36",
+    "checks": [
+        {
+            "check": "Final plugin versions and initialization",
+            "passed": true
+        },
+        {
+            "check": "Public and seven brand roots retained",
+            "passed": true
+        },
+        {
+            "check": "Only 448 original media file index entries remain",
+            "passed": true
+        },
+        {
+            "check": "72 original attachments remain",
+            "passed": true
+        },
+        {
+            "check": "144 original parent products remain",
+            "passed": true
+        },
+        {
+            "check": "Only two original backend accounts remain",
+            "passed": true
+        },
+        {
+            "check": "No synthetic media posts remain",
+            "passed": true
+        },
+        {
+            "check": "No pending fixture or paused gate state",
+            "passed": true
+        },
+        {
+            "check": "Channel and vendor folder plugin are not loaded",
+            "passed": true
+        },
+        {
+            "check": "Seven original brands retained",
+            "passed": true
+        }
+    ]
+}

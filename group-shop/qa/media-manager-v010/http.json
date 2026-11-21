@@ -1,0 +1,859 @@
+{
+  "passed": 213,
+  "failed": 0,
+  "http_requests": 215,
+  "checks": [
+    {
+      "check": "Public original byte-identical www.main.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.main.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.main.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.main.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.main.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.main.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.main.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.main.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Public original byte-identical www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.branda.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.branda.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.branda.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.branda.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.branda.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.branda.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.branda.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Public original byte-identical www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandb.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandb.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandb.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandb.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandb.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandb.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandb.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "Public original byte-identical www.brandc.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandc.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandc.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandc.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandc.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandc.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandc.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandc.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.brandc.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.brandc.local",
+      "passed": true
+    },
+    {
+      "check": "Public original byte-identical www.brande.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brande.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brande.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brande.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brande.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brande.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brande.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brande.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.brande.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.brande.local",
+      "passed": true
+    },
+    {
+      "check": "Public original byte-identical www.brandf.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandf.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandf.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandf.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandf.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandf.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandf.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandf.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.brandf.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.brandf.local",
+      "passed": true
+    },
+    {
+      "check": "Public original byte-identical www.brandg.local",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-a-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-backup.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandg.local a",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandg.local a",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandg.local a",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x210.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-150x150.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-768x538.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-760x700.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-300x300.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-600x420.png",
+      "passed": true
+    },
+    {
+      "check": "File/derivative host boundary www.brandg.local /wp-content/uploads/2026/11/qamedia-cbeebc9d-b-100x100.png",
+      "passed": true
+    },
+    {
+      "check": "HEAD host boundary www.brandg.local b",
+      "passed": true
+    },
+    {
+      "check": "Range host boundary www.brandg.local b",
+      "passed": true
+    },
+    {
+      "check": "Headers/query cannot change file host scope www.brandg.local b",
+      "passed": true
+    },
+    {
+      "check": "Existing unindexed file denied www.brandg.local",
+      "passed": true
+    },
+    {
+      "check": "Internal auth URL cannot be called publicly www.brandg.local",
+      "passed": true
+    },
+    {
+      "check": "Conditional cache request cannot bypass scope",
+      "passed": true
+    },
+    {
+      "check": "Anonymous media REST ID scope www.branda.local a",
+      "passed": true
+    },
+    {
+      "check": "Anonymous media REST ID scope www.branda.local b",
+      "passed": true
+    },
+    {
+      "check": "Anonymous media REST ID scope www.brandb.local b",
+      "passed": true
+    },
+    {
+      "check": "Anonymous media REST ID scope www.main.local a",
+      "passed": true
+    },
+    {
+      "check": "Native folder-manager page http://www.main.local root",
+      "passed": true
+    },
+    {
+      "check": "Native folder-manager page http://www.branda.local admin",
+      "passed": true
+    },
+    {
+      "check": "Native folder-manager page http://www.branda.local manager",
+      "passed": true
+    },
+    {
+      "check": "Brand Administrator sees B folders",
+      "passed": true
+    },
+    {
+      "check": "Shop Manager cannot see B folders",
+      "passed": true
+    },
+    {
+      "check": "Global media read does not grant foreign/public edit",
+      "passed": true
+    },
+    {
+      "check": "Authenticated B media metadata scope http://www.main.local 200",
+      "passed": true
+    },
+    {
+      "check": "Authenticated media list scope 200",
+      "passed": true
+    },
+    {
+      "check": "Authenticated B media metadata scope http://www.branda.local 200",
+      "passed": true
+    },
+    {
+      "check": "Authenticated media list scope 200",
+      "passed": true
+    },
+    {
+      "check": "Authenticated B media metadata scope http://www.branda.local 404",
+      "passed": true
+    },
+    {
+      "check": "Authenticated media list scope 404",
+      "passed": true
+    },
+    {
+      "check": "Directory AJAX readable for administrator",
+      "passed": true
+    },
+    {
+      "check": "Directory AJAX readable for administrator",
+      "passed": true
+    },
+    {
+      "check": "Brand admin creates own child folder",
+      "passed": true
+    },
+    {
+      "check": "Brand admin cannot create in B",
+      "passed": true
+    },
+    {
+      "check": "System brand roots cannot move across scopes",
+      "passed": true
+    },
+    {
+      "check": "Cross-root attachment move rejected",
+      "passed": true
+    },
+    {
+      "check": "System root deletion rejected",
+      "passed": true
+    },
+    {
+      "check": "Empty child directory can be deleted",
+      "passed": true
+    },
+    {
+      "check": "Real multipart upload to own folder",
+      "passed": true
+    },
+    {
+      "check": "Uploaded image uses owner-domain URL",
+      "passed": true
+    },
+    {
+      "check": "New uploaded image denied on B",
+      "passed": true
+    },
+    {
+      "check": "Real upload to foreign folder rejected before write",
+      "passed": true
+    },
+    {
+      "check": "Cross-brand media edit denied despite global read",
+      "passed": true
+    },
+    {
+      "check": "Folder mutations require valid nonce",
+      "passed": true
+    }
+  ]
+}

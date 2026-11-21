@@ -1,0 +1,22 @@
+{
+  "verified": [
+    "Grid has left folder tree and right native attachment area",
+    "Top custom filter contains only all/public/seven brand roots",
+    "Folder counts include descendants",
+    "Clicking folder changes native results and breadcrumb",
+    "Brand B image previews use B host",
+    "Folder search keeps matching ancestors",
+    "Expand/collapse changes visible descendants",
+    "Context menu creates and automatically selects subfolder",
+    "Context rename updates tree and breadcrumb",
+    "Delete confirmation cancellation retains folder",
+    "List view retains brand and folder query and shows one fixture attachment",
+    "Native Logo media picker has tree, brand filter and native detail panel without saving settings",
+    "Legacy directory menu absent",
+    "After cleanup: eight roots, 72 attachments and no QA folders"
+  ],
+  "final_tree_roots": 8,
+  "final_attachments": 72,
+  "brand_filter_options": 9,
+  "independent_directory_menu": false
+}

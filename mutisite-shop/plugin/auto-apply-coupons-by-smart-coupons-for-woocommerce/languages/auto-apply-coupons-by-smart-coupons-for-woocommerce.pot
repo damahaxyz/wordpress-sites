@@ -1,0 +1,125 @@
+# Copyright (C) 2026 StoreApps
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Auto Apply Coupons for WooCommerce 1.1.0\n"
+"Report-Msgid-Bugs-To: https://www.storeapps.org/support/contact-us/\n"
+"Last-Translator: Ratnakar Dubey <support@storeapps.org>\n"
+"Language-Team: StoreApps <support@storeapps.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-18T07:14:17+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: auto-apply-coupons-by-smart-coupons-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php
+msgid "Auto Apply Coupons for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php
+msgid "https://www.storeapps.org/product/smart-coupons/"
+msgstr ""
+
+#. Description of the plugin
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php
+msgid "<strong>Auto Apply Coupons</strong> plugin allows you to set a coupon that will be applied for all the visiting users, if that coupon is valid to be used."
+msgstr ""
+
+#. Author of the plugin
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php
+msgid "StoreApps"
+msgstr ""
+
+#. Author URI of the plugin
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php
+msgid "https://www.storeapps.org/"
+msgstr ""
+
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php:76
+msgctxt "Admin notice for required plugin message"
+msgid "Auto Apply Coupons for WooCommerce requires WooCommerce."
+msgstr ""
+
+#. translators: 1$-2$: opening and closing <strong> tags, leads to plugins.php in admin.
+#: auto-apply-coupons-by-smart-coupons-for-woocommerce.php:119
+#, php-format
+msgid "%1$sAuto Apply Coupons for WooCommerce%2$s is inactive as it is not required any more. All the features of the plugin and more advanced features are available in %3$sWooCommerce Smart Coupons%4$s plugin.%2$s"
+msgstr ""
+
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:118
+msgid "Settings"
+msgstr ""
+
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:132
+msgid "Auto Apply Coupons"
+msgstr ""
+
+#. translators: 1. The coupon code, 2. The discount type
+#. translators: 1, coupon code, 2. Discount type.
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:155
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:226
+#, php-format
+msgid "%1$s (Type: %2$s)"
+msgstr ""
+
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:159
+msgid "Auto Apply Settings"
+msgstr ""
+
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:166
+msgid "Select a Coupon for Auto Apply"
+msgstr ""
+
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:170
+msgid "Search & select a coupon. The selected coupon will be automatically applied to all the visiting users, if the coupon is valid to be used. To disable the feature, keep this field empty."
+msgstr ""
+
+#: includes/class-sa-aacscwc-auto-apply-coupons.php:176
+msgid "Search for a coupon..."
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:83
+msgid "Auto Apply Coupons (AAC) Plugin Picks"
+msgstr ""
+
+#. translators: Plugin's short prefix
+#: sa-includes/class-aacscwc-sa-plugins-page.php:93
+#: sa-includes/class-aacscwc-sa-plugins-page.php:95
+#: sa-includes/class-aacscwc-sa-plugins-page.php:216
+#, php-format
+msgid "%s Plugin Picks"
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:372
+msgid "🎉 The \"Black Friday - Cyber Monday\" sale is on! Take up to 40% off WooCommerce Marketplace products this BFCM. Coupon applied at checkout. Sale ends December 2 at 14:00 UTC."
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:395
+msgid "Unauthorized"
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:422
+msgid "Power up your WooCommerce store"
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:423
+msgid "Pick from plugins that help you sell more, streamline your workload and build stronger customer loyalty."
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:493
+msgid "by "
+msgstr ""
+
+#: sa-includes/class-aacscwc-sa-plugins-page.php:506
+msgid "Price "
+msgstr ""
+
+#. translators: Plugin's rating
+#: sa-includes/class-aacscwc-sa-plugins-page.php:520
+#, php-format
+msgid "Rated %s out of 5 stars"
+msgstr ""

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: muti-storefront-plugin
  * Description: Store-isolated customers, shared authorized staff and central administration for WooCommerce with one shared catalog and multiple brand storefronts.
- * Version: 0.5.10
+ * Version: 0.5.12
  * Requires at least: 6.8
  * Requires PHP: 8.3
  * Requires Plugins: woocommerce
@@ -10,13 +10,15 @@
  */
 declare(strict_types=1);
 if (!defined('ABSPATH')) { exit; }
-define('GSM_VERSION', '0.5.10');
+define('GSM_VERSION', '0.5.12');
 define('GSM_FILE', __FILE__);
 define('GSM_DIR', plugin_dir_path(__FILE__));
 foreach (['brands', 'schema', 'stores', 'media', 'availability', 'collections', 'collection-display', 'collection-admin', 'category-migration', 'shared-taxonomies', 'taxonomy-admin', 'identities', 'identity-privacy', 'user-migration', 'brand-scope', 'product-versions', 'product-experience', 'native-products', 'bulk-products', 'native-pages', 'native-menus', 'single-migration', 'customers', 'user-admin', 'orders', 'review-admin', 'mail', 'admin'] as $module) {
     require_once GSM_DIR . 'includes/class-' . $module . '.php';
 }
 require_once GSM_DIR.'includes/class-seo-isolation.php';
+require_once GSM_DIR.'includes/class-promotions-admin.php';
+require_once GSM_DIR.'includes/class-promotions.php';
 register_activation_hook(__FILE__, [GroupShop\Manager\Schema::class, 'install']);
 add_action('before_woocommerce_init', static function (): void {
     if (class_exists(Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
@@ -54,6 +56,7 @@ add_action('plugins_loaded', static function (): void {
     GroupShop\Manager\Mail::boot();
     GroupShop\Manager\Admin::boot();
     GroupShop\Manager\SeoIsolation::boot();
+    GroupShop\Manager\Promotions::boot();
 });
 /** Presentation helper; an absent plugin never breaks the existing theme. */
 function group_shop_store_setting(string $key, mixed $fallback = ''): mixed {

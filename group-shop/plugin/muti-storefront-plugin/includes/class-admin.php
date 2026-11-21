@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace GroupShop\Manager;
 if (!defined('ABSPATH')) { exit; }
 final class Admin {
-    private const TABS = ['overview'=>'概览', 'stores'=>'品牌设置', 'collections'=>'商品集合', 'audit'=>'操作日志', 'help'=>'文档与限制'];
+    private const TABS = ['overview'=>'概览', 'stores'=>'品牌设置', 'promotions'=>'优惠设置', 'collections'=>'商品集合', 'audit'=>'操作日志', 'help'=>'文档与限制'];
     public static function boot(): void {
         add_action('admin_init',static function (): void {
             if (($_GET['page']??'')!=='group-shop-manager') { return; }
@@ -157,7 +157,7 @@ final class Admin {
         echo '<div class="wrap gsm"><h1>muti-storefront-plugin <small>v'.esc_html(GSM_VERSION).'</small></h1><p>单站商城 · 多品牌门面 · 支付集成暂未开发</p><nav class="nav-tab-wrapper">';
         foreach (self::TABS as $key=>$label) { echo '<a class="nav-tab '.(self::tab()===$key?'nav-tab-active':'').'" href="'.esc_url(self::url($key)).'">'.esc_html($label).'</a>'; }
         echo '</nav>';
-        echo '<div class="notice notice-info inline"><p>单站多品牌：公共商品、分类、标签和媒体共用；品牌商品版本、顾客、评论和经营权限按品牌管理。</p></div>';
+        echo '<div class="notice notice-info inline"><p>单站多品牌：公共商品、分类和标签共用；媒体分公共与品牌资源库，品牌商品版本、顾客、评论和经营权限按品牌管理。</p></div>';
         $notice=get_site_transient('gsm_notice_'.get_current_user_id());
         if ($notice) { delete_site_transient('gsm_notice_'.get_current_user_id()); echo '<div class="notice notice-'.($notice['ok']?'success':'error').' inline"><p>'.esc_html($notice['message']).'</p></div>'; }
         try {
@@ -194,7 +194,7 @@ final class Admin {
         delete_site_transient('gsm_store_retry_'.get_current_user_id());
         $retry=is_array($retry)&&$retry['mode']===($create?'create':'edit')&&(int)$retry['store']===$store?$retry['fields']:[];
         if ($create) {
-            echo '<h2>新增品牌</h2><p>在同一商城新增品牌门面，使用共享分类、标签和媒体；为新品牌建立原生页面，不复制历史订单和评论。新品牌默认不鼓励收录、关闭邮件，使用商城统一主题与支付配置。</p>';
+            echo '<h2>新增品牌</h2><p>在同一商城新增品牌门面，使用共享分类、标签和公共资源，并建立独立品牌资源目录；为新品牌建立原生页面，不复制历史订单和评论。新品牌默认不鼓励收录、关闭邮件，使用商城统一主题与支付配置。</p>';
             self::form('store_create',Stores::main_id(),'stores');
             echo '<input type="hidden" name="gsm_dialog" value="create">';
             self::input('品牌名称','name',$retry['name']??'','text','required');
@@ -214,12 +214,13 @@ final class Admin {
         self::input('品牌域名','domain',$settings['domain'],'text','required '.($store===Stores::main_id()?'readonly':''));
         echo '<p class="description">'.($store===Stores::main_id()?'商城后台域名只读，由服务器配置维护，避免影响统一后台。':'更换后立即以 HTTPS 绑定到新域名根路径。请先完成 DNS、服务器路由及证书配置；正文旧链接、支付回调和旧域名跳转需另行迁移。').'</p>';
         foreach (['name'=>'品牌名称','tagline'=>'站点说明','from_name'=>'邮件发件名称','from_email'=>'邮件发件邮箱','support_email'=>'客服／回复邮箱'] as $key=>$label) { self::input($label,$key,$settings[$key]??''); }
-        echo '<div class="gsm-field gsm-logo-picker"><strong>品牌 Logo</strong><input type="hidden" name="logo_id" value="'.(int)$settings['logo_id'].'"><p><img class="gsm-logo-preview" src="'.esc_url($settings['logo_url']?:'').'" alt="当前品牌 Logo" '.(!$settings['logo_url']?'hidden':'').' style="max-width:240px;max-height:100px"></p><button type="button" class="button gsm-logo-select">从媒体库选择图片</button> <button type="button" class="button gsm-logo-remove" '.(!$settings['logo_id']?'hidden':'').'>移除 Logo</button><p class="description">使用商城共享媒体库；选择或移除后点击下方保存。没有 Logo 时主题可显示品牌名称。</p></div>';
+        echo '<div class="gsm-field gsm-logo-picker"><strong>品牌 Logo</strong><input type="hidden" name="logo_id" value="'.(int)$settings['logo_id'].'"><p><img class="gsm-logo-preview" src="'.esc_url($settings['logo_url']?:'').'" alt="当前品牌 Logo" '.(!$settings['logo_url']?'hidden':'').' style="max-width:240px;max-height:100px"></p><button type="button" class="button gsm-logo-select">从媒体库选择图片</button> <button type="button" class="button gsm-logo-remove" '.(!$settings['logo_id']?'hidden':'').'>移除 Logo</button><p class="description">从公共或本品牌资源库选择；选择或移除后点击下方保存。没有 Logo 时主题可显示品牌名称。</p></div>';
         echo '<label class="gsm-field"><span>搜索引擎收录</span><select name="blog_public"><option value="0" '.selected($settings['blog_public'],'0',false).'>不鼓励搜索引擎收录（建站中）</option><option value="1" '.selected($settings['blog_public'],'1',false).'>允许搜索引擎收录</option></select></label><p class="description">与 WordPress“设置 → 阅读”的搜索引擎可见性同步。新店默认不鼓励收录；这是收录建议，不是访问限制，也不保证搜索引擎一定收录或立即删除已收录页面。</p>';
         echo '<p>品牌共用当前主题；Logo、首页选品和品牌资料分别配置。</p><label><input type="checkbox" name="mail_enabled" value="1" '.checked(!empty($settings['mail_enabled']),true,false).'> 已完成该店 FluentSMTP 发件身份配置，允许发送邮件</label><p class="description">新店默认禁止发信。此开关不验证 DNS、不创建邮箱，也不复制主店 SMTP 密钥。</p>';
         submit_button('保存品牌设置'); echo '</form>';
     }
     private static function collections(int $store): void { CollectionAdmin::collections($store); }
+    private static function promotions(int $store): void { PromotionsAdmin::render($store); }
     private static function audit(int $store): void {
         global $wpdb;
         $ids=array_keys(Stores::all());
@@ -229,6 +230,6 @@ final class Admin {
         echo '</tbody></table>';
     }
     private static function help(int $store): void {
-        echo '<section class="gsm-card"><h2>先读接手文档</h2><p><code>plugin/muti-storefront-plugin/README.md</code> → <code>docs/HANDOFF.md</code> → <code>docs/ARCHITECTURE.md</code> → <code>CHANGELOG.md</code></p><h2>当前版本边界</h2><ul><li>单站商城使用原生用户：员工共享身份按店授权，顾客身份、密码和默认地址按店隔离。不会自动接入独立 Trovesia 店铺。</li><li>不同域名分别登录，未实现跨域自动 SSO。</li><li>商城共用货币、税务、运费及网关配置；支付服务商和退款集成尚未开发。</li><li>新店禁止收录与发信，需独立完成域名、HTTPS、SMTP 和上线检查。</li><li>原生商品编辑页提供公共资料／品牌版本，标题、描述、图片及价格可独立覆盖；各版本独立上架。</li><li>商城原生分类／标签全店统一，本店商品集合独立；商品内容、价格、发布状态、评论、购物车和前台订单按店隔离，所有商品不管理库存、始终有货。</li><li>订单使用 WooCommerce 原生后台；总管理员可选择全部或单个品牌，品牌员工只能管理授权品牌。支付、退款与物流集成仍待配置。</li><li>不修改 FluentSMTP 源码，不保证 Google 无法识别品牌关联。</li></ul></section>';
+        echo '<section class="gsm-card"><h2>先读接手文档</h2><p><code>plugin/muti-storefront-plugin/README.md</code> → <code>docs/HANDOFF.md</code> → <code>docs/ARCHITECTURE.md</code> → <code>CHANGELOG.md</code></p><h2>当前版本边界</h2><ul><li>单站商城使用原生用户：员工共享身份按店授权，顾客身份、密码和默认地址按店隔离。不会自动接入独立 Trovesia 店铺。</li><li>不同域名分别登录，未实现跨域自动 SSO。</li><li>商城共用货币、税务、基础运费及网关配置；优惠设置按店维护阶梯满折与免运门槛。支付服务商和退款集成尚未开发。</li><li>新店禁止收录与发信，需独立完成域名、HTTPS、SMTP 和上线检查。</li><li>原生商品编辑页提供公共资料／品牌版本，标题、描述、图片及价格可独立覆盖；各版本独立上架。</li><li>商城原生分类／标签全店统一，本店商品集合独立；商品内容、价格、发布状态、评论、购物车和前台订单按店隔离，所有商品不管理库存、始终有货。</li><li>订单使用 WooCommerce 原生后台；总管理员可选择全部或单个品牌，品牌员工只能管理授权品牌。支付、退款与物流集成仍待配置。</li><li>不修改 FluentSMTP 源码，不保证 Google 无法识别品牌关联。</li></ul></section>';
     }
 }

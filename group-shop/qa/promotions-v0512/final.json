@@ -1,0 +1,61 @@
+{
+    "version": "0.5.12",
+    "account_metadata_changes": [
+        {
+            "user": 1,
+            "key": "wc_last_active",
+            "kind": "changed"
+        }
+    ],
+    "products": [
+        {
+            "brand": "0",
+            "products": "72"
+        },
+        {
+            "brand": "1",
+            "products": "72"
+        }
+    ],
+    "policies": {
+        "1": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        },
+        "6": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        },
+        "7": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        },
+        "9": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        },
+        "11": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        },
+        "12": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        },
+        "13": {
+            "enabled": false,
+            "free_mode": "inherit",
+            "tiers": 0
+        }
+    },
+    "attachments": 72,
+    "users": 2,
+    "homepage_avoids_checkout_scripts": true,
+    "cart_block_enqueues_promotion_integration": true
+}

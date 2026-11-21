@@ -1,0 +1,74 @@
+{
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "Final homepage www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Final homepage www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Final homepage www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "Final homepage www.brandc.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.brandc.local",
+      "passed": true
+    },
+    {
+      "check": "Final homepage www.brande.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.brande.local",
+      "passed": true
+    },
+    {
+      "check": "Final homepage www.brandf.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.brandf.local",
+      "passed": true
+    },
+    {
+      "check": "Final homepage www.brandg.local",
+      "passed": true
+    },
+    {
+      "check": "Final public image bytes and nosniff www.brandg.local",
+      "passed": true
+    },
+    {
+      "check": "Main product sitemap retains 72 own sales versions",
+      "passed": true
+    },
+    {
+      "check": "Final internal auth endpoint is inaccessible",
+      "passed": true
+    },
+    {
+      "check": "Media folder script is served",
+      "passed": true
+    }
+  ]
+}

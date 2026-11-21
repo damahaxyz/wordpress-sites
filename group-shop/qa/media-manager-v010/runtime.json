@@ -1,0 +1,19 @@
+{
+  "passed": 14,
+  "checks": [
+    "Upload owner from explicit folder a",
+    "Upload owner from explicit folder b",
+    "Own brand product accepts own image",
+    "Cross-brand product image save rejected before database write",
+    "Cross-brand page media blocked before content save",
+    "Edited/backup file indexed to same owner",
+    "Physical unindexed file remains denied",
+    "Raw metadata cannot reassign media owner",
+    "Cross-brand backend media visibility for admin",
+    "Administrator-only global media read for admin",
+    "Media visibility does not grant global settings to admin",
+    "Cross-brand backend media visibility for manager",
+    "Administrator-only global media read for manager",
+    "Media visibility does not grant global settings to manager"
+  ]
+}

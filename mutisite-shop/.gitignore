@@ -1,0 +1,8 @@
+.env.*
+!.env.example
+runtime/
+qa/
+.DS_Store
+
+__pycache__/
+*.pyc

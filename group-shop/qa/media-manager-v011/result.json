@@ -1,0 +1,20 @@
+{
+  "passed": 3,
+  "checks": [
+    "Two levels inherit resource ownership 0",
+    "Two levels inherit resource ownership 6",
+    "Original six tables and file index hashes preserved"
+  ],
+  "folders_cleaned": 4,
+  "media_version": "0.1.1",
+  "browser_checks": [
+    "Native media library create button present",
+    "Public two-level folder creation and automatic selection",
+    "Brand A two-level folder creation and automatic selection",
+    "Same child name distinguished by full parent path",
+    "Directory tree persists both nested hierarchies",
+    "Cancel closes page dialog without creating folder",
+    "Four synthetic folders absent after cleanup",
+    "No console errors during creation"
+  ]
+}

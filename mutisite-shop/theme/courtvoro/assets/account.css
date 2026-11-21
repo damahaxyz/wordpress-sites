@@ -1,0 +1,148 @@
+/* CourtVoro account pages. Native WooCommerce forms and endpoint permissions stay in control. */
+.cv-account-page .hv-main { padding-top: clamp(24px, 3vw, 40px); }
+.cv-account-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+.cv-account-heading h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.2; letter-spacing: -.045em; }
+.cv-account-heading p { margin: 8px 0 0; color: var(--hv-muted); font-size: .85rem; }
+.cv-account-heading > a { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; color: var(--hv-muted); font-size: .82rem; font-weight: 650; text-decoration: none; }
+.cv-account-heading > a:hover { color: var(--hv-rust); text-decoration: underline; }
+.cv-account-page .hv-entry-content > .woocommerce { min-width: 0; }
+.cv-account-page .hv-entry-content > .woocommerce:has(> .cv-account-sidebar) { display: grid; grid-template-columns: 248px minmax(0,1fr); align-items: start; gap: 28px; }
+.cv-account-page .hv-entry-content > .woocommerce > .woocommerce-notices-wrapper { grid-column: 1 / -1; }
+.cv-account-page .hv-entry-content > .woocommerce > .woocommerce-notices-wrapper:empty,
+.cv-account-page .hv-entry-content > .woocommerce > .woocommerce-notices-wrapper:has(> .cv-notice-source):not(:has(> :not(.cv-notice-source))) { display: none; }
+.cv-account-sidebar { min-width: 0; padding: 18px 12px 12px; border: 1px solid var(--hv-line); border-radius: 14px; background: var(--hv-white); }
+.cv-account-person { display: flex; align-items: center; gap: 12px; padding: 2px 8px 20px; margin-bottom: 10px; border-bottom: 1px solid var(--hv-line); }
+.cv-account-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid #e9d9ca; border-radius: 12px; background: #f7ebdf; color: var(--hv-rust); font-size: 1.1rem; font-weight: 750; text-transform: uppercase; }
+.cv-account-person > div { min-width: 0; }
+.cv-account-person-label { display: block; margin-bottom: 4px; color: var(--hv-muted); font-size: .62rem; font-weight: 650; letter-spacing: .09em; }
+.cv-account-person strong { display: block; color: var(--hv-ink); font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation { float: none; width: 100%; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation ul { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation li { margin: 0; padding: 0; list-style: none; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation li + li { border: 0; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; margin: 3px 0; padding: 11px 12px; border: 1px solid transparent; border-radius: 8px; color: var(--hv-muted); font-size: .85rem; font-weight: 550; line-height: 1.5; text-decoration: none; }
+.cv-account-page .woocommerce-MyAccount-navigation a::after { content: '›'; color: #9a8878; font-size: 1.1rem; line-height: 1; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation a:hover { background: #faf6f0; color: var(--hv-ink); }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation .is-active a { border-color: #ead6c5; background: #f9ebdd; color: var(--hv-rust); font-weight: 750; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--customer-logout { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hv-line); }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-content { float: none; width: 100%; min-width: 0; padding: clamp(20px,2.6vw,32px); border: 1px solid var(--hv-line); border-radius: 14px; background: var(--hv-white); font-size: .9rem; line-height: 1.75; }
+.cv-account-page .woocommerce-MyAccount-content > p:first-child { font-size: 1rem; }
+.cv-account-page .woocommerce-MyAccount-content h2 { margin: 0 0 18px; font-size: 1.15rem; font-weight: 750; line-height: 1.4; letter-spacing: -.025em; }
+.cv-account-page .woocommerce-MyAccount-content h3 { font-size: 1rem; line-height: 1.4; }
+.cv-account-shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 28px; }
+.cv-account-shortcuts > a { position: relative; min-width: 0; padding: 20px 16px; border: 1px solid var(--hv-line); border-radius: 12px; background: #fcfaf7; color: var(--hv-ink); text-decoration: none; }
+.cv-account-shortcuts > a:hover { border-color: #d7b99f; background: #fcf3e9; }
+.cv-account-shortcut-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 16px; border-radius: 10px; background: #f2e8dc; color: var(--hv-rust); }
+.cv-account-shortcut-icon svg { width: 22px; height: 22px; }
+.cv-account-shortcuts strong { display: block; margin: 0 0 8px; font-size: .88rem; line-height: 1.5; }
+.cv-account-shortcuts a > span:not(.cv-account-shortcut-icon,.cv-account-shortcut-arrow) { display: block; color: var(--hv-muted); font-size: .77rem; line-height: 1.65; }
+.cv-account-shortcut-arrow { position: absolute; top: 20px; right: 16px; color: var(--hv-muted); font-size: 1rem; }
+
+/* Native authentication screens, including one-column and registration-enabled layouts. */
+.cv-account-page .hv-entry-content > .woocommerce:has(> .woocommerce-form-login),
+.cv-account-page .hv-entry-content > .woocommerce:has(> .woocommerce-ResetPassword),
+.cv-account-page .hv-entry-content > .woocommerce:has(> .woocommerce-lost-password) { max-width: 540px; margin-inline: auto; padding: clamp(22px,3vw,36px); border: 1px solid var(--hv-line); border-radius: 14px; background: var(--hv-white); }
+.cv-account-page .hv-entry-content .woocommerce > h2,
+.cv-account-page .hv-entry-content #customer_login h2 { margin: 0 0 22px; font-size: 1.35rem; font-weight: 750; line-height: 1.3; letter-spacing: -.025em; }
+.cv-account-page .hv-entry-content #customer_login { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 28px; }
+.cv-account-page .hv-entry-content #customer_login::before,
+.cv-account-page .hv-entry-content #customer_login::after { display: none; }
+.cv-account-page .hv-entry-content #customer_login > .col-1,
+.cv-account-page .hv-entry-content #customer_login > .col-2 { float: none; width: 100%; padding: clamp(22px,3vw,32px); border: 1px solid var(--hv-line); border-radius: 14px; background: var(--hv-white); }
+.cv-account-page .hv-entry-content form:is(.woocommerce-form-login,.woocommerce-form-register,.woocommerce-ResetPassword) { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.cv-account-page .hv-entry-content .woocommerce-LostPassword { margin: 18px 0 0; font-size: .82rem; }
+.cv-account-page .hv-entry-content .woocommerce-privacy-policy-text { margin-top: 16px; color: var(--hv-muted); font-size: .78rem; line-height: 1.7; }
+
+/* Keep core labels, password visibility buttons, Select2 and form validation. */
+.cv-account-page .hv-entry-content .woocommerce form .form-row { margin-bottom: 18px; padding: 0; }
+.cv-account-page .hv-entry-content .woocommerce form .form-row label { margin-bottom: 6px; color: var(--hv-ink); font-size: .83rem; font-weight: 600; line-height: 1.6; }
+.cv-account-page .hv-entry-content .woocommerce form .form-row :is(input.input-text,textarea,select) { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #cfc5bb; border-radius: 8px; background: #fff; color: var(--hv-ink); font-family: var(--hv-body); font-size: 16px; line-height: 1.5; box-shadow: none; }
+.cv-account-page .hv-entry-content .woocommerce form .form-row :is(input.input-text,textarea,select):focus { border-color: var(--hv-rust); box-shadow: 0 0 0 3px #9b3a2014; outline: 0; }
+.cv-account-page .hv-entry-content .woocommerce form .form-row input[aria-invalid=true],
+.cv-account-page .hv-entry-content .woocommerce form .form-row.woocommerce-invalid :is(input.input-text,select,textarea) { border-color: #b3261e; }
+.cv-account-page .hv-entry-content .woocommerce .password-input input { padding-right: 52px; }
+.cv-account-page .hv-entry-content .woocommerce form .show-password-input { display: grid; place-items: center; top: 0; right: 0; width: 48px; height: 50px; margin: 0; border-radius: 8px; background: transparent; color: var(--hv-muted); }
+.cv-account-page .hv-entry-content .woocommerce form .show-password-input::after { margin: 0; }
+.cv-account-page .hv-entry-content .woocommerce-form-login .form-row:has(.woocommerce-form-login__rememberme) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.cv-account-page .hv-entry-content .woocommerce-form-login .woocommerce-form-login__rememberme { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
+.cv-account-page .hv-entry-content .woocommerce input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--hv-rust); }
+.cv-account-page .hv-entry-content .woocommerce :is(button.button,a.button,input.button) { min-height: 46px; margin: 0; padding: 11px 18px; border: 1px solid var(--hv-orange); border-radius: 8px; background: var(--hv-orange); color: var(--hv-ink); font-family: var(--hv-body); font-size: .85rem; font-weight: 750; line-height: 1.5; text-align: center; text-decoration: none; white-space: normal; }
+.cv-account-page .hv-entry-content .woocommerce :is(button.button,a.button,input.button):hover { border-color: #f19a69; background: #f19a69; }
+.cv-account-page .hv-entry-content .woocommerce button.button:disabled { opacity: .6; cursor: not-allowed; }
+.cv-account-page .hv-entry-content .woocommerce .form-row em { display: block; margin-top: 6px; color: var(--hv-muted); font-size: .75rem; line-height: 1.6; }
+.cv-account-page .hv-entry-content .woocommerce fieldset { margin: 28px 0 22px; padding: 22px 0 0; border: 0; border-top: 1px solid var(--hv-line); }
+.cv-account-page .hv-entry-content .woocommerce fieldset legend { padding: 0 12px 0 0; color: var(--hv-ink); font-size: 1.05rem; font-weight: 750; }
+.cv-account-page .hv-entry-content .select2-container .select2-selection--single { height: 50px; border: 1px solid #cfc5bb; border-radius: 8px; }
+.cv-account-page .hv-entry-content .select2-container .select2-selection__rendered { padding-left: 14px; color: var(--hv-ink); font-size: 16px; line-height: 48px; }
+.cv-account-page .hv-entry-content .select2-container .select2-selection__arrow { top: 12px; right: 10px; }
+.cv-account-page .hv-entry-content .select2-container--focus .select2-selection { border-color: var(--hv-rust); box-shadow: 0 0 0 3px #9b3a2014; }
+
+/* Orders and native responsive table labels. */
+.cv-account-page .hv-entry-content .woocommerce table.shop_table { width: 100%; margin: 0 0 20px; border: 1px solid var(--hv-line); border-collapse: separate; border-spacing: 0; border-radius: 10px; background: #fff; overflow: hidden; font-size: .84rem; line-height: 1.6; }
+.cv-account-page .hv-entry-content .woocommerce table.shop_table th { padding: 14px; border: 0; background: #f7f3ed; color: var(--hv-muted); font-size: .72rem; font-weight: 650; letter-spacing: .03em; }
+.cv-account-page .hv-entry-content .woocommerce table.shop_table td { padding: 16px 14px; border-color: var(--hv-line); vertical-align: middle; }
+.cv-account-page .hv-entry-content .woocommerce table.shop_table tfoot th { font-size: .84rem; letter-spacing: 0; }
+.cv-account-page .hv-entry-content .woocommerce table.shop_table .button { min-height: 36px; margin: 3px 5px 3px 0; padding: 7px 10px; border-color: #e5d4c6; background: #f7eee4; color: var(--hv-rust); font-size: .74rem; font-weight: 650; }
+.cv-account-page .hv-entry-content .woocommerce table.shop_table .button:hover { background: #f0e0d0; }
+.cv-account-page .woocommerce-MyAccount-content :is(.woocommerce-order-details,.woocommerce-customer-details) { margin: 24px 0 0; padding: 0; border: 0; background: transparent; }
+.cv-account-page .woocommerce-MyAccount-content .order-info { padding-bottom: 18px; border-bottom: 1px solid var(--hv-line); color: var(--hv-muted); }
+.cv-account-page .woocommerce-MyAccount-content .order-info mark { padding: 3px 6px; border-radius: 4px; background: #f8eee4; color: var(--hv-rust); }
+.cv-account-page .hv-entry-content .woocommerce ul.order_details { margin: 20px 0; }
+.cv-account-page .hv-entry-content .woocommerce .addresses { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 22px; }
+.cv-account-page .hv-entry-content .woocommerce .addresses::before,
+.cv-account-page .hv-entry-content .woocommerce .addresses::after { display: none; }
+.cv-account-page .hv-entry-content .woocommerce .addresses > .woocommerce-Address { float: none; width: 100%; min-width: 0; padding: 20px; border: 1px solid var(--hv-line); border-radius: 10px; background: #fcfaf7; }
+.cv-account-page .hv-entry-content .woocommerce .woocommerce-Address-title { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.cv-account-page .hv-entry-content .woocommerce .woocommerce-Address-title h2 { float: none; width: auto; margin: 0; font-size: 1rem; }
+.cv-account-page .hv-entry-content .woocommerce .woocommerce-Address-title .edit { flex: none; float: none; padding: 5px 8px; border-radius: 6px; background: #f1e4d7; color: var(--hv-rust); font-size: .73rem; font-weight: 650; text-decoration: none; }
+.cv-account-page .hv-entry-content .woocommerce address { color: var(--hv-muted); font-size: .86rem; font-style: normal; line-height: 1.8; overflow-wrap: anywhere; }
+
+/* Empty lists stay as readable content, while action notices continue to use global toasts. */
+.cv-account-empty { padding: clamp(24px,4vw,44px) 16px; text-align: center; }
+.cv-account-empty > svg { width: 48px; height: 48px; margin: 0 0 18px; padding: 9px; border: 1px solid #e8d4c0; border-radius: 14px; background: #f8ecde; color: var(--hv-rust); }
+.cv-account-page .cv-account-empty h2 { margin-bottom: 12px; font-size: clamp(1.15rem,2vw,1.4rem); }
+.cv-account-page .hv-entry-content .cv-account-empty .woocommerce-info { display: flex; align-items: center; flex-direction: column; gap: 22px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--hv-muted); font-size: .86rem; }
+.cv-account-page .cv-account-empty .woocommerce-info::before { display: none; }
+.cv-account-page .hv-entry-content .cv-account-empty .woocommerce-info .button { float: none; order: 1; width: fit-content; margin: 0; }
+
+@media (min-width: 1024px) {
+    .cv-account-sidebar { position: sticky; top: 24px; }
+    .admin-bar .cv-account-sidebar { top: 56px; }
+}
+@media (max-width: 880px) {
+    .cv-account-page .hv-entry-content > .woocommerce:has(> .cv-account-sidebar) { grid-template-columns: 210px minmax(0,1fr); gap: 20px; }
+    .cv-account-shortcuts { grid-template-columns: 1fr; }
+    .cv-account-shortcuts > a { padding: 18px 52px 18px 68px; }
+    .cv-account-shortcut-icon { position: absolute; top: 18px; left: 16px; margin: 0; }
+    .cv-account-shortcuts strong { margin-bottom: 3px; }
+    .cv-account-page .hv-entry-content .woocommerce .addresses { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+    .cv-account-heading { flex-direction: column; align-items: start; gap: 8px; margin-bottom: 22px; }
+    .cv-account-heading p { font-size: .79rem; }
+    .cv-account-heading > a { min-height: 36px; font-size: .78rem; }
+    .cv-account-page .hv-entry-content > .woocommerce:has(> .cv-account-sidebar),
+    .cv-account-page .hv-entry-content #customer_login { grid-template-columns: minmax(0,1fr); gap: 18px; }
+    .cv-account-sidebar { padding: 16px 12px 10px; border-radius: 12px; }
+    .cv-account-person { padding-bottom: 14px; margin-bottom: 8px; }
+    .cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 6px; }
+    .cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation a { min-height: 44px; height: calc(100% - 6px); padding: 9px 10px; font-size: .78rem; }
+    .cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--customer-logout { margin: 0; padding: 0; border: 0; }
+    .cv-account-page .hv-entry-content .woocommerce-MyAccount-content { padding: 20px 16px; border-radius: 12px; }
+    .cv-account-page .hv-entry-content .woocommerce form .form-row-first,
+    .cv-account-page .hv-entry-content .woocommerce form .form-row-last { float: none; width: 100%; }
+    .cv-account-page .hv-entry-content .woocommerce table.shop_table_responsive tr { padding: 8px 0; }
+    .cv-account-page .hv-entry-content .woocommerce table.shop_table_responsive td { padding: 10px 14px; background: transparent; }
+    .cv-account-page .hv-entry-content .woocommerce table.shop_table_responsive td::before { padding-right: 10px; color: var(--hv-muted); font-weight: 550; }
+    .cv-account-page .hv-entry-content .woocommerce table.shop_table_responsive td.woocommerce-orders-table__cell-order-actions { text-align: right; }
+    .cv-account-page .hv-entry-content .woocommerce .addresses > .woocommerce-Address { padding: 18px 16px; }
+}
+.cv-account-page .hv-entry-content .woocommerce .password-input { position: relative; display: block; width: 100%; }
+.cv-account-page .hv-entry-content .woocommerce-form-login .form-row:has(.woocommerce-form-login__rememberme) { flex-direction: column; align-items: stretch; }
+.cv-account-page .hv-entry-content .woocommerce-form-login .woocommerce-form-login__rememberme { align-self: flex-start; float: none; width: auto; }
+.cv-account-page .hv-entry-content .woocommerce-form-login .woocommerce-form-login__submit { float: none; width: 100%; }
+.cv-account-page .hv-entry-content > .woocommerce:has(> .cv-account-sidebar)::before,
+.cv-account-page .hv-entry-content > .woocommerce:has(> .cv-account-sidebar)::after { display: none; }
+.cv-account-page .hv-entry-content .woocommerce-MyAccount-navigation a::after { content: ''; flex: 0 0 6px; width: 6px; height: 6px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); }
+.cv-account-reset .hv-entry-content > .woocommerce { max-width: 540px; margin-inline: auto; padding: clamp(22px,3vw,36px); border: 1px solid var(--hv-line); border-radius: 14px; background: var(--hv-white); }
+.cv-account-page .hv-entry-content .woocommerce form .show-password-input { transform: none; }

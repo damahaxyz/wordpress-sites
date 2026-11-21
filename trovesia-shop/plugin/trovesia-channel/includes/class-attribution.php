@@ -15,6 +15,7 @@ if (! defined('ABSPATH')) {
 
 final class Attribution
 {
+    private const LINK_REWRITE_RULE = '^s/([A-Za-z0-9]{6})/?$';
     private const VISIT_COOKIE = 'trovesia_channel_visit';
     private const VISITOR_COOKIE = 'trovesia_channel_visitor';
     private const SESSION_KEY = 'trovesia_channel_visit';
@@ -44,13 +45,12 @@ final class Attribution
 
         $this->booted = true;
         add_action('init', [self::class, 'add_rewrite_rule']);
-        add_filter('query_vars', [$this, 'register_query_var']);
         add_action('template_redirect', [$this, 'handle_channel_link'], 0);
     }
 
     public static function add_rewrite_rule(): void
     {
-        add_rewrite_rule('^s/([A-Za-z0-9]{6})/?$', 'index.php?trovesia_channel_token=$matches[1]', 'top');
+        add_rewrite_rule(self::LINK_REWRITE_RULE, 'index.php?trovesia_channel_token=$matches[1]', 'top');
     }
 
     public static function link_url(string $token): string
@@ -60,28 +60,18 @@ final class Attribution
         return (string) preg_replace('#^(https?://)www\.#i', '$1', $url);
     }
 
-    /** @param list<string> $query_vars */
-    public function register_query_var(array $query_vars): array
-    {
-        $query_vars[] = 'trovesia_channel_token';
-
-        return $query_vars;
-    }
-
     public function handle_channel_link(): void
     {
-        $token = sanitize_text_field((string) get_query_var('trovesia_channel_token'));
-        if ($token === '') {
+        global $wp;
+
+        // Resolve the token from the requested path so query parameters cannot override it.
+        if (! preg_match('#' . self::LINK_REWRITE_RULE . '#D', $wp->request, $matches)) {
             return;
         }
 
         nocache_headers();
 
-        if (! preg_match('/^[A-Za-z0-9]{6}$/', $token)) {
-            $this->safe_fallback();
-        }
-
-        $campaign = Database::get_campaign_by_token($token);
+        $campaign = Database::get_campaign_by_token($matches[1]);
         if (! $campaign || 'active' !== $campaign->status || 'active' !== $campaign->channel_status) {
             $this->safe_fallback();
         }
@@ -101,8 +91,32 @@ final class Attribution
             $this->record_visit($campaign, $destination);
         }
 
-        wp_safe_redirect($destination, 302, 'Trovesia Channel');
+        wp_safe_redirect($this->forward_query_string($destination), 302, 'Trovesia Channel');
         exit;
+    }
+
+    private function forward_query_string(string $destination): string
+    {
+        $query = wp_unslash($_SERVER['QUERY_STRING'] ?? '');
+        if ($query === '') {
+            return $destination;
+        }
+
+        [$url, $fragment] = array_pad(explode('#', $destination, 2), 2, null);
+        [$base, $destination_query] = array_pad(explode('?', $url, 2), 2, '');
+        if ($destination_query !== '') {
+            // Keep the landing URL's own parameters when a name appears in both URLs.
+            parse_str($destination_query, $destination_args);
+            $query = implode('&', array_filter(explode('&', $query), static function (string $parameter) use ($destination_args): bool {
+                parse_str($parameter, $args);
+                return array_intersect_key($args, $destination_args) === [];
+            }));
+        }
+
+        // Preserve existing escapes and encode literal characters WordPress would strip.
+        $query = preg_replace_callback('/[^a-z0-9._~+?=&;,\/:%!*\[\]()@-]+/i', static fn (array $match): string => rawurlencode($match[0]), $query);
+        $combined = implode('&', array_filter([$destination_query, $query], static fn (string $part): bool => $part !== ''));
+        return $base . ($combined === '' ? '' : '?' . $combined) . ($fragment === null ? '' : '#' . $fragment);
     }
 
     /** @return object|null */

@@ -1,0 +1,114 @@
+{
+  "passed": 27,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "Native media login http://www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Removed standalone folder submenu http://www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Native media login http://www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Removed standalone folder submenu http://www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Native AJAX brand scope http://www.main.local public",
+      "passed": true
+    },
+    {
+      "check": "Native AJAX brand scope http://www.main.local a",
+      "passed": true
+    },
+    {
+      "check": "Native AJAX brand scope http://www.main.local b",
+      "passed": true
+    },
+    {
+      "check": "Cross-scope folder intersection denied http://www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Non-root brand scope denied http://www.main.local",
+      "passed": true
+    },
+    {
+      "check": "Native AJAX brand scope http://www.branda.local public",
+      "passed": true
+    },
+    {
+      "check": "Native AJAX brand scope http://www.branda.local a",
+      "passed": true
+    },
+    {
+      "check": "Native AJAX brand scope http://www.branda.local b",
+      "passed": true
+    },
+    {
+      "check": "Cross-scope folder intersection denied http://www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Non-root brand scope denied http://www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "Brand staff receives read-only public/B folders",
+      "passed": true
+    },
+    {
+      "check": "Brand administrator tree includes all brands",
+      "passed": true
+    },
+    {
+      "check": "Foreign folder rename rejected",
+      "passed": true
+    },
+    {
+      "check": "Brand root rename rejected",
+      "passed": true
+    },
+    {
+      "check": "Folder mutation rejects invalid nonce",
+      "passed": true
+    },
+    {
+      "check": "Old directory page redirects to native library",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved a www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved a www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved b www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved b www.brandb.local",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved public www.main.local",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved public www.branda.local",
+      "passed": true
+    },
+    {
+      "check": "File host boundary preserved public www.brandb.local",
+      "passed": true
+    }
+  ]
+}

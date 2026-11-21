@@ -42,6 +42,7 @@ final class Stores {
         $from=sanitize_email($data['from_email']??$settings['from_email']??''); $support=sanitize_email($data['support_email']??$settings['support_email']??'');
         if (!empty($data['mail_enabled'])&&(!is_email($from)||!is_email($support))) { throw new \RuntimeException('启用邮件前请设置有效的发件和客服邮箱。'); }
         $logo=absint($data['logo_id']??$old['gsm_logo_id']??0); if ($logo&&!wp_attachment_is_image($logo)) { throw new \RuntimeException('请选择媒体库中的图片。'); }
+        if($logo&&class_exists('GroupShop\\MediaManager\\MediaLibrary')&&get_option('gsm_media_ready')&&!\GroupShop\MediaManager\MediaLibrary::usable($logo,$id)){throw new \RuntimeException('Logo只能使用公共或当前品牌资源。');}
         $public=(string)($data['blog_public']??$old['blog_public']??'0'); if (!in_array($public,['0','1'],true)) { throw new \RuntimeException('收录设置无效。'); }
         $registry[$id]=array_merge($registry[$id],['name'=>$name,'domain'=>$domain,'url'=>$scheme.'://'.$domain]); update_option('gsm_brands',$registry,false);
         foreach (['blogname'=>$name,'blogdescription'=>sanitize_text_field($data['tagline']??$old['blogdescription']??''),'blog_public'=>$public,'gsm_logo_id'=>$logo,'gsm_store_settings'=>array_merge($settings,['uuid'=>$settings['uuid']??wp_generate_uuid4(),'from_email'=>$from,'support_email'=>$support,'from_name'=>sanitize_text_field($data['from_name']??$name),'mail_enabled'=>!empty($data['mail_enabled'])])] as $key=>$value) { Brands::set_option($id,$key,$value); }

@@ -1,0 +1,62 @@
+/* About CourtVoro. Scoped to its dedicated page template. */
+.hv-about { padding-bottom: clamp(40px, 5vw, 72px); }
+.hv-about :is(figure, dl, dd) { margin: 0; }
+.hv-about dl.hv-shell { margin-inline: auto; }
+.hv-about figure { min-width: 0; overflow: hidden; border-radius: 14px; }
+.hv-about figure img { display: block; width: 100%; height: auto; }
+.hv-about .hv-kicker { margin-bottom: 14px; color: var(--hv-rust); font-size: 0.68rem; letter-spacing: 0.13em; }
+.cv-about-hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(28px, 5vw, 64px); padding-block: clamp(36px, 5vw, 64px); }
+.cv-about-hero h1 { margin-bottom: 24px; font-size: clamp(2.8rem, 5.5vw, 4.6rem); line-height: 1.02; letter-spacing: -0.055em; font-weight: 790; }
+.cv-about-hero-copy > p:not(.hv-kicker) { max-width: 40ch; color: var(--hv-muted); font-size: 0.94rem; line-height: 1.75; }
+.cv-about-hero-copy p.cv-about-focus { color: var(--hv-rust); font-size: 0.8rem; font-weight: 700; }
+.cv-about-hero .hv-button { margin-top: 8px; }
+.hv-about .cv-about-hero-image img { min-height: 370px; object-fit: cover; }
+.cv-about-numbers { background: var(--hv-dark); color: var(--hv-paper); }
+.cv-about-numbers dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 30px; }
+.cv-about-numbers dl > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; text-align: center; }
+.cv-about-numbers dl > div + div { border-left: 1px solid #ffffff29; }
+.cv-about-numbers dd { font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.2; font-weight: 750; letter-spacing: -0.04em; }
+.cv-about-numbers dt { color: #d3cbc3; font-size: 0.8rem; }
+.cv-about-section { padding-block: clamp(44px, 6vw, 80px); }
+.cv-about-story, .cv-about-range { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 72px); }
+.hv-about h2 { font-size: clamp(2rem, 3.7vw, 3rem); font-weight: 750; line-height: 1.08; letter-spacing: -0.045em; }
+.cv-about-copy > p:not(.hv-kicker) { color: var(--hv-muted); font-size: 0.94rem; line-height: 1.85; }
+.cv-about-copy p.cv-about-story-signoff { margin: 22px 0 0; color: var(--hv-rust); font-weight: 700; }
+.cv-about-why { background: #f0ede7; }
+.cv-about-section-heading { max-width: 680px; margin: 0 auto 36px; text-align: center; }
+.cv-about-section-heading > p:last-child { margin-bottom: 0; color: var(--hv-muted); font-size: 0.94rem; }
+.cv-about-reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.cv-about-reasons article { display: flex; flex-direction: column; padding: clamp(22px, 2.4vw, 32px); border: 1px solid var(--hv-line); border-radius: 14px; background: var(--hv-white); }
+.cv-reason-number { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 24px; border-radius: 11px; background: #f5ede5; color: var(--hv-rust); font-size: 0.8rem; font-weight: 750; }
+.cv-about-reasons h3 { margin-bottom: 14px; font-size: 1.08rem; line-height: 1.3; letter-spacing: -0.025em; }
+.cv-about-reasons p { flex: 1; margin: 0; color: var(--hv-muted); font-size: 0.87rem; line-height: 1.8; }
+.cv-about-reasons a { align-self: start; margin-top: 20px; font-size: 0.8rem; font-weight: 700; }
+.cv-about-range-links { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 24px; font-size: 0.85rem; font-weight: 700; }
+.cv-about-promise { padding: clamp(28px, 5vw, 60px); border: 1px solid #ddcbbd; border-radius: 16px; background: #f5ede5; text-align: center; }
+.cv-about-promise > p:not(.hv-kicker) { max-width: 66ch; margin: 20px auto 26px; color: var(--hv-muted); font-size: 0.93rem; line-height: 1.8; }
+.cv-about-promise ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; padding: 0; margin: 0 0 28px; list-style: none; }
+.cv-about-promise li { font-size: 0.8rem; font-weight: 650; }
+.cv-about-promise li::before { content: '✓'; margin-right: 8px; color: var(--hv-rust); }
+.cv-about-promise-actions { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
+@media (max-width: 1000px) {
+ .cv-about-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 28px; }
+ .hv-about .cv-about-hero-image img { min-height: 340px; }
+ .cv-about-reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+ .cv-about-hero, .cv-about-story, .cv-about-range { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+ .cv-about-hero { padding-block: 32px; }
+ .cv-about-hero h1 { font-size: clamp(2.8rem, 12vw, 3.6rem); }
+ .hv-about .cv-about-hero-image img { min-height: 0; }
+ .cv-about-numbers dl { padding-block: 24px; gap: 8px; }
+ .cv-about-numbers dd { font-size: clamp(1.5rem, 7vw, 2rem); }
+ .cv-about-numbers dt { max-width: 12ch; font-size: 0.68rem; line-height: 1.4; }
+ .cv-about-story figure { order: 2; }
+ .cv-about-reasons { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+ .cv-about-reasons article { padding: 24px; }
+ .cv-reason-number { margin-bottom: 18px; }
+ .cv-about-reasons h3 { font-size: 1.15rem; }
+ .cv-about-promise { padding: 30px 20px; }
+ .cv-about-promise ul { flex-direction: column; gap: 12px; }
+ .cv-about-promise-actions { flex-direction: column; }
+}

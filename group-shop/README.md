@@ -1,9 +1,12 @@
 # Group Shop
 
-> 当前 muti-storefront-plugin 本地已升级 0.5.10 单站多品牌并关闭 Multisite；生产未发布。当前状态和专用本地启动／迁移／回滚请读 [插件 HANDOFF](plugin/muti-storefront-plugin/docs/HANDOFF.md) 与 [OPERATIONS](plugin/muti-storefront-plugin/docs/OPERATIONS.md)。下文为原项目／历史部署说明，不是本次部署授权。
+> 当前主插件本地 **muti-storefront-plugin 0.5.12**，媒体插件0.1.2。新增第六标签“优惠设置”，支持逐店阶梯满折、排期／活动条及折后免运门槛；基础运费仍共用。当前交接与验收见 [HANDOFF](plugin/muti-storefront-plugin/docs/HANDOFF.md) 和 [qa/promotions-v0512](qa/promotions-v0512/README.md)。测试示例已清理，各店活动默认关闭／免运继承；仅本地，未部署生产。下方旧版本说明为历史。
+
+> 当前 muti-storefront-plugin 本地已升级 0.5.11 单站多品牌并关闭 Multisite；生产未发布。当前状态和专用本地启动／迁移／回滚请读 [插件 HANDOFF](plugin/muti-storefront-plugin/docs/HANDOFF.md) 与 [OPERATIONS](plugin/muti-storefront-plugin/docs/OPERATIONS.md)。下文为原项目／历史部署说明，不是本次部署授权。
 
 > 2026-11-06 本地插件已更名为 muti-storefront-plugin 0.5.10 与 product-addon-plugin 3.8.5；trovesia-channel 保持禁用、源码保留。目录／入口／后台／挂载及维护引用已更新，生产未发布。
-> 2026-11-06 当前本地为72件Chanel公共商品＋72件主店销售版本；七品牌和后台账号保留。0.5.9已完成原生SEO隔离本地验收，CSS／JS／图片继续共用。此前重置时的0品牌版本是历史基线，当前状态与私有备份见插件HANDOFF／OPERATIONS。
+> 2026-11-06 当前本地为72件Chanel公共商品＋72件主店销售版本；七品牌和后台账号保留。0.5.9已完成原生SEO隔离本地验收，CSS／JS资源保持；图片现由0.5.11的新媒体插件分公共与品牌授权。此前重置时的0品牌版本是历史基线，当前状态与私有备份见插件HANDOFF／OPERATIONS。
+> 2026-11-06 新增并本地启用 media-manager-plugin 0.1.0，公共／品牌资源目录与uploads按Host隔离；主插件0.5.11。72原附件归公共且ID／文件保留。文档见 [媒体插件](plugin/media-manager-plugin/README.md)，验收见 qa/media-manager-v010/。Nginx门禁、内部auth PHP挂载和数据初始化必须配套；未来发布需另行授权和迁移方案，不能只上传插件或直接执行历史部署脚本。
 
 
 `group-shop` 是一套独立的 WordPress + Nginx + MariaDB + Redis 商店环境。

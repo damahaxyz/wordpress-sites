@@ -1,0 +1,26 @@
+{
+  "passed": 5,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "Inactive media plugin denies existing public file",
+      "passed": true
+    },
+    {
+      "check": "Inactive media plugin denies private file on its own host",
+      "passed": true
+    },
+    {
+      "check": "Restored plugin serves public file",
+      "passed": true
+    },
+    {
+      "check": "Restored plugin serves private file on owner host",
+      "passed": true
+    },
+    {
+      "check": "Restored plugin rejects foreign host",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+name: ${COMPOSE_PROJECT_NAME:-mutisite-shop}
+
+services:
+  page-cache-init:
+    image: ${WORDPRESS_IMAGE:-wordpress:7.0-php8.3-fpm}
+    restart: "no"
+    user: "0:0"
+    entrypoint: [/bin/sh, -ec]
+    command: ["mkdir -p /state; chown 33:33 /state; chmod 0755 /state"]
+    volumes:
+      - page_cache_state:/state
+    networks: [backend]
+
+  db:
+    image: ${MARIADB_IMAGE:-mariadb:11.8}
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?Run scripts/init-env.sh first}
+      MARIADB_USER: ${MARIADB_USER:?Run scripts/init-env.sh first}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Run scripts/init-env.sh first}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Run scripts/init-env.sh first}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:${MARIADB_HOST_PORT:-3313}:3306"
+    networks: [backend]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:7.4-alpine}
+    restart: unless-stopped
+    command: [redis-server, --save, "", --appendonly, "no", --maxmemory, "${REDIS_MAXMEMORY:-256mb}", --maxmemory-policy, allkeys-lru]
+    networks: [backend]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  wordpress:
+    image: ${WORDPRESS_IMAGE:-wordpress:7.0-php8.3-fpm}
+    restart: unless-stopped
+    environment: &wordpress_environment
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MARIADB_DATABASE}
+      WORDPRESS_DB_USER: ${MARIADB_USER}
+      WORDPRESS_DB_PASSWORD: ${MARIADB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
+      WORDPRESS_MULTISITE: "1"
+      PAGE_CACHE_ENABLED: ${PAGE_CACHE_ENABLED:-0}
+      PAGE_CACHE_STATE_DIR: /var/run/page-cache/state
+      NETWORK_URL: ${NETWORK_URL:?Set NETWORK_URL in .env}
+      SUBDOMAIN_INSTALL: ${SUBDOMAIN_INSTALL:-0}
+      WP_ENVIRONMENT_TYPE: ${WP_ENVIRONMENT_TYPE:-production}
+      WORDPRESS_REDIS_HOST: redis
+      WORDPRESS_REDIS_DATABASE: ${WORDPRESS_REDIS_DATABASE:-0}
+      WORDPRESS_REDIS_PREFIX: "${COMPOSE_PROJECT_NAME:-mutisite-shop}:"
+      WORDPRESS_CONFIG_EXTRA: "require '/opt/mutisite/wordpress-config-extra.php';"
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./php/wordpress-config-extra.php:/opt/mutisite/wordpress-config-extra.php:ro
+      - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+      - ${ADMIN_IP_MU_PLUGIN_FILE:-./plugin/admin-ip-allowlist/admin-ip-allowlist.php}:/var/www/html/wp-content/mu-plugins/mutisite-admin-ip-allowlist.php:ro
+      - ./scripts/container:/opt/mutisite/scripts:ro
+      - page_cache_state:/var/run/page-cache/state
+    networks: [frontend, backend]
+    depends_on:
+      page-cache-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "test -f /var/www/html/wp-config.php && php-fpm -t"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  nginx:
+    image: ${NGINX_IMAGE:-nginx:1.28-alpine}
+    environment:
+      PAGE_CACHE_ENABLED: ${PAGE_CACHE_ENABLED:-0}
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND_IP:-127.0.0.1}:${HTTP_PORT:-8087}:80"
+    volumes:
+      - wordpress_data:/var/www/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./plugin/page-cache-plugin/nginx/page-cache.mjs:/etc/nginx/page-cache.mjs:ro
+      - ./nginx/conf.d/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/conf.d/admin-ip.conf:/etc/nginx/conf.d/admin-ip.conf:ro
+      - ./nginx/admin-ip/fastcgi/parameters.conf:/etc/nginx/admin-ip/fastcgi/parameters.conf:ro
+      - ${ADMIN_IP_TRUSTED_PROXIES_FILE:-./nginx/admin-ip/trusted-proxies.conf}:/etc/nginx/mutisite-admin-ip-trusted-proxies.conf:ro
+      - ./nginx/conf.d/page-cache.conf:/etc/nginx/conf.d/page-cache.conf:ro
+      - page_cache_state:/var/run/page-cache/state:ro
+      - page_cache:/var/cache/nginx/page-cache
+    networks:
+      frontend:
+        aliases:
+          - ${NETWORK_INTERNAL_HOST:-network.internal}
+          - ${STORE_Y_INTERNAL_HOST:-store-y.internal}
+          - ${STORE_Z_INTERNAL_HOST:-store-z.internal}
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, nginx, -t]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  wpcli:
+    image: ${WPCLI_IMAGE:-wordpress:cli-php8.3}
+    profiles: [tools]
+    user: "33:33"
+    environment:
+      <<: *wordpress_environment
+      NETWORK_TITLE: ${NETWORK_TITLE:-Mutisite Shop}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-network_admin}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.invalid}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-}
+      WOOCOMMERCE_VERSION: ${WOOCOMMERCE_VERSION:-latest}
+      REDIS_CACHE_VERSION: ${REDIS_CACHE_VERSION:-latest}
+      STOREFRONT_VERSION: ${STOREFRONT_VERSION:-latest}
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./php/wordpress-config-extra.php:/opt/mutisite/wordpress-config-extra.php:ro
+      - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+      - ${ADMIN_IP_MU_PLUGIN_FILE:-./plugin/admin-ip-allowlist/admin-ip-allowlist.php}:/var/www/html/wp-content/mu-plugins/mutisite-admin-ip-allowlist.php:ro
+      - ./scripts/container:/opt/mutisite/scripts:ro
+      - page_cache_state:/var/run/page-cache/state
+      - ./runtime/packages:/opt/mutisite/packages:ro
+    networks: [backend]
+    depends_on:
+      wordpress:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  page_cache:
+  page_cache_state:
+  wordpress_data:
+
+networks:
+  frontend:
+  backend:

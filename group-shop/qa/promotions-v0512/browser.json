@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "Authenticated six-tab promotion settings and default-off final state",
+    "Add a tier, enter amount/percentage, remove the unsaved tier",
+    "Product offer banner matches own-store tiers and details expand",
+    "Classic cart shows 15 discount and 85 total without stale-code notice",
+    "Cart Blocks show 85 total then 164 total after increasing quantity; savings change 15% to 18%",
+    "Automatic coupon is displayed as savings, without a removable internal-code chip",
+    "Synthetic browser cart emptied; original administrator session retained"
+  ],
+  "screenshots": [
+    "settings.jpg",
+    "product-banner.jpg",
+    "block-cart.jpg"
+  ]
+}

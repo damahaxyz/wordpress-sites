@@ -1,4 +1,16 @@
-# 单站多品牌架构（0.5.10，本地）
+# 单站多品牌架构（0.5.12，本地）
+
+## 0.5.12 品牌优惠与免运
+
+品牌option bank中的gsm_promotions为配置权威，显式Brands::raw_options／set_option读写，不在全局options存同名优惠数据。配置包含enabled、tiers、start／end（UTC时间戳，商城时区输入）、show_banner、free_mode、free_min及revision。平台管理员保存时使用与品牌设置相同的数据库注册表锁，先整体校验金额、档位、时间、末尾完整标记及revision再写入；旧标签限制由用户新增授权扩展为六标签。新品牌默认关闭活动，基础运费与配送表仍共享。
+
+Promotions在add-ons优先级20计价之后、before_calculate_totals40更新原生applied_coupons。未税当前单价×数量的活动前参与金额取最高档，排除任何add-on标记行及外店／公共商品。gsm-auto-{brand}-{hash}为实时规则生成的虚拟percent券，valid和valid_for_product再次验证品牌、档位、行身份；不写商品售价、不产生负fee，不新增持久活动券或业务表。手动券与自动券互斥，手动券成功后保留手动券，移除后重算恢复自动；不自动比较哪项更便宜。原生优惠券总开关同时控制活动。会话恢复在原生检查前刷新规则与总额，结束／关闭或revision变化不会残留旧优惠。
+
+shipping_free_shipping_is_available只在原生区域已加载的免费方式上处理本店模式。inherit保留原生结果；disabled关闭；custom替换为当前cart_contents_total（折后未税，含加购）≥free_min。不创建／扩大配送区域，不启用原生禁用方式。shipping packages加入品牌、配置revision、活动状态及折后金额避免复用旧报价；包内存在免费方式时只保留免费及local_pickup。普通运费／运输类别继续共享。
+
+经典summary及mini-cart使用同一messages；Store API CartSchema注册gsm-promotions扩展，Cart／Checkout Blocks前端从wc/store/cart读取服务端状态并插入文字提示，原生总额／Discount行保留，隐藏自动券可移除chip。商品details活动条只在本店活动有效时渲染；有排期的商品页发送nocache_headers，保存同时清理既有页缓存。未适配的外部CDN强制缓存仍需专项核验。
+
+原生checkout_create_order与Store API checkout_update_order_meta记录_gsm_promotion_snapshot，保存品牌、revision、门槛、百分比、活动前参与金额、实际未税优惠与币种。checkout-draft随购物车变化更新／移除快照，已下单快照不改；折扣金额依靠Woo原生商品行／coupon行分摊，兼容HPOS。退款支付服务商集成仍不在本次范围，第三方价格／优惠扩展需专项验证。
 
 ## 基本模型
 
@@ -14,7 +26,8 @@
 | 公共商品 | 原生 product／product_variation，`_gsm_kind=base`、`_gsm_brand_id=0` | 不直接展示或销售 |
 | 品牌商品 | 原生 product，`_gsm_kind=edition`、`_gsm_brand_id`、`_gsm_base_product` | 各版本有不同原生 ID，独立发布状态和排序 |
 | 字段差异 | `_gsm_overrides`；变体 `_gsm_base_variation` | name／description／short_description／images／price 显式覆盖；取消即恢复继承 |
-| 分类／标签／属性／媒体 | 单站原生 terms／关系／attachment | 共用 ID 与文件，无跨站投影或图片导入 |
+| 分类／标签／属性 | 单站原生 terms／关系 | 共享词条、品牌计数，无跨站投影 |
+| 媒体 | 原生 attachment／gsm_media_folder、_gsm_media_owner；gsm_media_files路径索引 | 一份物理文件，公共或唯一品牌归属；按Host授权直出 |
 | 商品集合 | 品牌 option `gsm_collections`＋带 `_gsm_collection`／品牌标记的原生分类 | 规则、回收站和成员独立，不把集合当共享普通分类 |
 | 顾客资料 | 原生 users／usermeta，一个品牌一个 ID | 密码、邮箱、默认地址、会话继续原生；不同品牌可同邮箱 |
 | 身份索引 | `gsm_identities` | 保留 network_id=1；顾客 store_id=品牌，员工 scope=0；规范化别名／邮箱分别唯一 |
@@ -168,3 +181,21 @@ the_content／the_excerpt／woocommerce_short_description渲染时使用WP_HTML_
 ## 0.5.10 名称与兼容标识
 
 代码包为muti-storefront-plugin与product-addon-plugin，运行时命名空间、GSM／TROVESIA常量、数据键和hooks保持兼容。WordPress加载标识分别为muti-storefront-plugin/muti-storefront-plugin.php与product-addon-plugin/product-addon-plugin.php；新名称不是新商城或新数据隔离层。后台新slug为muti-storefront-plugin，旧slug只保留权限相同的隐藏兼容路由。渠道插件不加载，主题默认渠道入口按类是否已加载决定显示。
+
+
+## 0.5.11 媒体权威与静态请求链路
+
+media-manager-plugin 独立加载于主插件之后，使用主插件 Brands／Identities 授权，不复制身份。附件和目录 `_gsm_media_owner` 为权威，0公共、品牌ID私有、缺失拒绝；逻辑目录不移动物理文件，每附件单目录且跨根移动禁用。gsm_media_roots固定根目录；新品牌注册／改名同步目录。
+
+wp_gsm_media_files 记录原图、metadata sizes、original_image、编辑备份准确相对路径及SHA256路径键，不按文件名推断。上传／sideload先校验目标目录，生成元数据／文件名／备份更新刷新索引，删附件删除索引。已引用图片保守拒绝永久删除，现有权限仍生效。
+
+实际Host → Nginx uploads auth_request → /opt/gsm-media-auth.php → MediaLibrary::auth（init -100）→ 查附件owner和Host注册品牌 → 204允许／403拒绝（外部映射404）→ Nginx try_files／HEAD／Range。Brands init20签名验证尚未执行，因此该门禁绝不能依赖已被请求头改变的Brands::id。仅服务器fastcgi_param触发内部路径，外部内部URI404；插件缺失的独立脚本始终403，不把目录权限当文件权限。
+
+后台Administrator可读全库，图片URL／srcset指向资源所属域名；绑定商品、页面、Logo、集合、共享分类时另按对象品牌验证，不因全库可见放宽。正文跨品牌src／srcset／poster／href／style URL在渲染时移除，本轮不改写历史正文。停用／卸载保留归属和索引，必须成套回滚；缓存/CDN若绕过源站授权会破坏此边界。
+
+
+## 媒体插件0.1.2导航与查询
+
+AttachmentsBrowser保留原生附件容器及右侧详情区，新增独立左树View与面包屑；列表视图复用相同树控制器。顶栏gsm_media_scope是根目录ID，gsm_folder是具体目录；查询以AND交集施加taxonomy条件，范围只允许固定根ID，不能依赖UI值授权。服务端folders返回直接term计数，客户端按后代汇总；目录API仍校验归属／nonce／根和非空限制。旧独立页面在init跳转或拒绝，不注册新旧重复菜单。
+
+0.5.12 最终核对：普通页面仅加载优惠样式，购物车／结账及包含原生对应区块的页面才加载wp-data与区块优惠集成。七店首页均200且不加载结账集成；最终PHP／JS／Python语法与diff检查通过。原后台账号usermeta与启用前SQL逐项比较，仅管理员正常登录更新wc_last_active，原资料／权限／会话／持久购物车保留。见qa/promotions-v0512/final.json、health.json及configuration.json。

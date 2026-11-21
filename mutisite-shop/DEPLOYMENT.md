@@ -1,0 +1,562 @@
+# contabo2 正式环境
+
+部署日期：2026-11-06（Asia/Taipei）。
+
+| 项目 | 值 |
+|---|---|
+| SSH | `root@contabo2` |
+| 项目目录 | `/root/wordpress-sites/mutisite-shop` |
+| Compose 项目名 | `mutisite-shop` |
+| Nginx 上游 | `127.0.0.1:8087` |
+| MariaDB / SSH Tunnel | `127.0.0.1:3313` |
+| 管理员 | `network_admin` |
+| 管理员及各站管理邮箱 | `damaha.xyz@gmail.com` |
+
+| 站点 ID | 原本地地址 | 正式地址 |
+|---|---|---|
+| 1，网络主站 | `http://www.brandx.local` | https://www.courtvoro.com |
+| 2 | `http://www.brandy.local` | https://b.animecats.online |
+| 3 | `http://www.brandz.local` | https://c.animecats.online |
+
+网络后台：https://www.courtvoro.com/wp-admin/network/。
+各店后台在其域名的 `/wp-admin/`，Cookie 分属各自域名，需分别登录。
+
+## 凭据
+
+正式数据库、数据库 root 和管理员密码独立生成，未沿用本地测试密码。
+服务器环境文件为 `/root/wordpress-sites/mutisite-shop/.env`；本机对应文件为
+`/Users/dodo/Documents/wordpress-sites/mutisite-shop/.env.contabo2`，均为 `0600`，不提交 Git。
+管理员初始密码是 `WP_ADMIN_PASSWORD`。在后台更改密码后需以实际账号密码为准。
+
+## 数据与插件
+
+迁移自本地备份 `20261106T094440Z`，包括整个网络数据库和 `wp-content`。
+保留三个站点的 ID、商品/订单/页面及配置，进行支持序列化数据的域名替换。
+文章 GUID 保留原值，不作为站点访问地址。正式环境模式为 `production`，本地仍为 `local`。
+
+网络启用的插件：WooCommerce `11.1.2`、Redis Object Cache `3.0.0`、
+FluentSMTP `2.4.5`、Google Analytics for WooCommerce `2.4.4`。
+首次部署时各店使用 Storefront `4.6.2`。A 店已切换到 courtvoro。
+
+FluentSMTP 发信服务凭据和各店 GA4 Measurement ID 尚未配置。
+管理员邮箱已设置；实际邮件投递需配置发信服务。
+三个店铺均保留 `Coming soon` 状态（`woocommerce_coming_soon=yes`）。
+支付、税费、物流和正式开放营业由各店后台设置。
+
+2026-11-06 已从本机通过公网 HTTPS 完成 34 项检查，包括三个店铺的首页、商店、
+购物车、账户、REST 身份、静态资源、管理员登录和受保护路径，以及主站网络后台。
+结果存于服务器 `runtime/contabo2-smoke-results.json`。
+服务器出口对部分后台路径的自动化请求被 Cloudflare 拦截；本机公网后台登录已验证通过。
+
+## Boston Celtics 商品导入（2026-11-06）
+
+A 店已导入 126 个可变商品、874 个尺码变体和 413 张去重原图，分类为
+`ATLANTIC → Boston Celtics`（term ID 17）。币种保持 USD，按用户指定的
+`1 USD = 7.8 HKD` 换算原价与促销价，保留两位小数。
+英文标题及长描述已优化，优化后的副标题写入 WooCommerce 简短描述。
+原文与来源 ID、原币价格保存在 `_pkv_*` 元数据中。
+
+源数据中多数字段为“可售但库存 0”，本次保留其可售状态，未启用库存数量扣减。
+16 款定制商品仅导入源数据提供的尺码，姓名/号码输入组件需另配置。
+A 店仍保留 Coming soon 状态。
+
+导入前备份：`backups/*20261106T101106Z*`。
+导入包、进度日志、逐件核验 JSON 和报告位于 `runtime/boston-celtics-import/`。
+导入脚本为 `scripts/container/import-boston-celtics-products.php`，限定 A 店，
+按源商品/变体 ID 查重，已完成记录会跳过；图片按 SHA-256 复用。
+全量核验及实际 HTTPS 商品页的长短描述、美元价格、尺码选择检查已通过。
+
+## 自动优惠券插件
+
+当前使用 2026-11-19 发布的本地维护版 **1.2.0-local.1**，详见文末同名发布记录。以下 1.1.0 单券配置和 MU 桥说明为历史部署记录；旧桥和 `mutisite-promotions` 现已移除。
+
+已安装用户提供的 StoreApps **Auto Apply Coupons for WooCommerce 1.1.0**，并网络启用，
+现有与新增店铺均可使用。各店设置独立，A 店已配置优惠；B / C 未选择自动优惠券。
+本机原始安装包保存在 `runtime/packages/auto-apply-coupons-by-smart-coupons-for-woocommerce.1.1.0.zip`。
+
+设置入口：各店后台 `WooCommerce → Settings → Auto Apply Coupons`，
+URL 参数为 `page=wc-settings&tab=sa-aacscwc-auto-apply`。
+自动应用的券 ID 存于该店的 `sa_aacscwc_auto_apply_coupons` option。
+优惠金额与门槛由对应店铺的 WooCommerce 优惠券管理。
+
+2026-11-07：A 店已自动应用 `auto100-10`（coupon ID `1424`）：
+
+- 当前商品价格合计满 `100 USD`，商品金额优惠 `10%`。
+- 促销价商品参与，在当前促销价上继续减免；未限制商品或分类。
+- 运费不计入满额门槛，不参与百分比折扣，优惠券不附送免费配送。
+- 当前未设置过期日期或使用次数限制。
+- B / C 的自动优惠选择仍为空。
+
+通过仅使用内存访客购物车的 WooCommerce 原生计算核验：`99.99` 不触发、
+`100` 减 `10`、`120` 减 `12`，再降到 `80` 自动取消，测试运费始终不变。
+未创建订单或保存顾客购物车，优惠券使用次数未增加。
+记录为 `runtime/auto-promotion-verification-20261107.txt`。
+配置/核验源码为 `scripts/container/configure-a-auto100-10.php` 和 `check-a-auto100-10.php`。
+
+1.1.0 的依赖检查只读取单站 `active_plugins`，不能识别网络启用的 WooCommerce。
+已安装 MU 兼容文件 `wp-content/mu-plugins/mutisite-auto-apply-compat.php`，
+源码为 `php/mutisite-auto-apply-compat.php`。它仅在启用此附加插件的店铺，将网络启用
+的 WooCommerce 补入该插件使用的依赖检查过滤器，不修改第三方插件原文件。
+该 MU 文件保存在本项目 WordPress 数据卷中，`backup.sh` 会随 `wp-content` 一并备份。
+
+## HTTPS 与路由
+
+宿主配置：`/etc/nginx/conf.d/mutisite-shop.conf`。
+对应源码：`nginx/host/contabo2.animecats.online.conf`。
+A、B、C 的正式域名通过 `127.0.0.1:8087` 保留 Host 和 HTTPS 协议转发。旧 A 域名 `a.animecats.online` 以 HTTPS 308 跳转到 `www.courtvoro.com`，保留请求路径和查询参数。
+Cloudflare 真实 IP 信任列表为 `/etc/nginx/mutisite-shop-cloudflare-realip.inc`，
+由服务器已有且受信任的 Cloudflare 列表复制。
+
+Let’s Encrypt 的原证书覆盖旧 A 域名和 B、C 两店：
+
+- 证书链：`/root/ssl/mutisite-shop/fullchain.pem`
+- 私钥：`/root/ssl/mutisite-shop/privkey.pem`
+- 本次有效期至：2027-02-04
+- ACME 记录：`/root/.acme.sh/a.animecats.online_ecc/`
+
+新 A 域名 `www.courtvoro.com` 使用独立证书，证书链和私钥位于 `/root/ssl/mutisite-shop-courtvoro/`。ACME 记录位于 `/root/.acme.sh/www.courtvoro.com_ecc/`。
+
+两张证书均复用现有 ACME 定时续期任务，续期后执行：
+
+```bash
+/usr/sbin/nginx -t && /usr/sbin/nginx -s reload
+```
+
+服务器宿主 Nginx 由现有进程运行，实际重载使用 `nginx -s reload`。
+HTTP 的 `/.well-known/acme-challenge/` 保留 `/var/www/acme` 验证路径，其他请求跳转 HTTPS。
+
+后台 IP 白名单在这三个域名的宿主 Nginx 虚拟主机校验 Cloudflare 原始连接来源，
+WordPress 再以经过代理验证的访客地址校验管理入口。参见 [插件部署与恢复步骤](plugin/admin-ip-allowlist/README.md)。
+
+## A 店切换域名和主题目录（2026-11-17，Asia/Taipei）
+
+A 店及网络后台已切换到 `www.courtvoro.com`。A 店启用 `courtvoro` 0.2.4，并继承旧 `hoopvibe` 的主题设置及菜单分配。安装包为 `runtime/packages/courtvoro.zip`。B、C 两店继续使用各自域名和 Storefront。
+
+切换前的数据库、Compose 环境文件、Nginx 配置和旧主题归档位于服务器私有目录 `backups/courtvoro-cutover.zHasva/`。如需单独回退主题，将 `hoopvibe-theme.tar.gz` 解包到 WordPress 主题目录，再为 A 店允许并激活 `hoopvibe`，然后清理 A 店整页缓存。涉及域名回退时，协调恢复 Nginx、Compose 和 WordPress 的站点映射，避免用切换前的数据库快照覆盖新订单。
+
+## 后台 IP 白名单上线（2026-11-10，Asia/Taipei）
+
+- A、B、C 共用 MU 插件 1.0.0。正式网络已录入用户指定的三条地址并开启 `enforce`。
+  当前名单和模式可用 `./scripts/wp.sh admin-ip status` 核对。
+- 三个域名的宿主 Nginx 校验 Cloudflare 官方 IPv4、IPv6 网段，并保留 ACME 验证路径。
+  直连源站的站点请求返回 `403`。整机防火墙规则仍由独立的主机运维流程管理。
+- 通过 Cloudflare 从白名单出口验收三店登录入口、网络后台跳转、首页、账户、购物车、结账入口和公开 REST。
+  通过受控代理探测逐一验证三条地址，非白名单管理入口返回 `403`，前台 WooCommerce AJAX 通过。
+- 部署前备份位于 `backups/admin-ip-before-20261110T095424Z.kbmhtX/`，数据库和内容归档已通过完整性校验。
+  配置回滚目录由 `runtime/admin-ip/last-deploy-path` 记录。换网后可经 SSH 执行 `./scripts/wp.sh admin-ip add <IP>`。
+
+## 运维与恢复
+
+```bash
+ssh root@contabo2
+cd /root/wordpress-sites/mutisite-shop
+docker compose ps
+docker compose logs --tail=100
+./scripts/wp.sh site list --fields=blog_id,url
+./scripts/wp.sh plugin list --status=active-network
+./scripts/wp.sh redis status
+./scripts/backup.sh
+```
+
+上线后的首份正式备份为 `backups/*20261106T095652Z*`，包含数据库、所有站点
+`wp-content` 和 SHA-256 校验文件。首次导入的原始快照位于私有目录 `runtime/migration/`。
+另需安全保留 `.env`、本项目源代码和 Nginx/证书配置。
+
+`scripts/container/finalize-contabo2.php` 是首次迁移工具，会设置域名、邮箱并重设
+管理员密码，不应作为日常部署命令重复运行。
+已导入标记为 `runtime/.import-complete`。日常代码更新不要重新导入首次数据库快照。
+
+本项目容器、数据库卷和 Redis 与服务器现有店铺独立。更新时仅在本项目目录执行 Compose。
+`docker compose down` 保留数据卷；`down -v` 会删除本项目数据库及 WordPress 文件。
+
+## Media Manager — 2026-11-07（Asia/Taipei）
+
+独立实现的 `media-manager-plugin` 1.0.1 已网络启用，A / B / C 均可使用。
+实现源码为 `plugin/media-manager-plugin/`，不依赖或修改 Group Shop 插件。
+发布包 `runtime/packages/media-manager-plugin-1.0.1.zip` 的 SHA-256：
+`6ebe50a475a4754a3d15942d1b1d9d656adfaac3c386eedc3245178aaa48e665`。
+
+上线前备份（UTC 时间戳）：`backups/*20261106T164102Z*`，含 SQL、wp-content 和校验文件。
+通过 `scripts/container/organize-a-celtics-media.php check` 预检后，执行 `apply`，
+只将 `_pkv_asset_sha256` 标记的 413 张既有 Celtics 图片归类。
+整理后对全部 413 张原文件的字节、文件路径、URL、图片元数据及全店商品/变体主图、相册引用做前后快照比较，结果一致。
+
+| 店铺 | 文件夹 | 媒体数量 | 未分类 |
+|---|---|---|---|
+| A | ATLANTIC（77）→ Boston Celtics（78） | 414，其中 Celtics 413 | 1 个原有占位图 |
+| B | 无，自行创建 | 1 | 1 |
+| C | 无，自行创建 | 1 | 1 |
+
+A 店分类文件夹 API：`https://www.courtvoro.com/wp-json/media-manager/v1/folders`。
+图片列表示例：`/wp-json/media-manager/v1/media?folder_id=78&per_page=40`。
+认证、上传、移动、目录管理和商品筛选的调用方式见插件 README。
+文件夹与商品分类独立，不自动随商品分类变更；后续 API 上传请传 `media_folder=78`，或导入后批量归类。
+
+验证：本地 28 项原生 REST/权限/隔离/图片引用回归及 13 项真实 HTTP 应用密码/上传/增改删检查通过；
+浏览器验证目录创建、重命名、调整层级、网格和列表筛选、商品图片弹窗、批量移动、上传自动归类及刷新。
+全部本地测试商品、图片、目录、临时用户和应用密码已清理，保留原有 1 个附件。
+本地验证记录保存在 `qa/media-manager/`；正式整理报告为
+`runtime/media-folders-initialization-20261107.json`，接口检查记录为
+`runtime/media-manager-verification-20261107.json` 及
+`runtime/media-manager-pagination-20261107.json`（下一页仍使用插件端点及相同筛选/响应字段）。
+A 店现有自动优惠仍保留 coupon 1424。
+
+插件停用或卸载保留图片和目录数据；正常回退只需网络停用该插件，图片 URL 及商品图片继续可用。
+如需恢复整理前的文件夹关联，可从此次数据库备份恢复相关 taxonomy 关系；
+不要为撤销逻辑归类而整体回滚上线之后产生的订单数据。
+
+## Media Manager 1.0.2 — 2026-11-07 右侧操作区
+
+将「按商品查看图片」、目标文件夹和「移动所选图片」移到媒体区右侧，左侧只保留文件夹导航。
+列表模式使用右侧操作栏；商品图片/相册弹窗整合到原生右侧详情栏顶部，选择图片后原生详情继续保留。
+窄屏自动调整排列。API、分类关联和商品图片数据没有变更。
+
+发布包：`runtime/packages/media-manager-plugin-1.0.2.zip`。
+SHA-256：`e94763feefef964f278731ab20f0cad05845dec32b92b7cd86acda640f0892c6`。
+已从已知 1.0.1 更新并保持网络启用；如需回退，可重装保留的 1.0.1 发布包。
+已验证本地网格、列表、商品相册弹窗、选图后移动按钮状态和窄屏排列；
+并登录正式 A 店验证右侧模块和 Celtics 商品筛图。
+本地临时测试商品、目录和账号均已清理，原有占位图保留。
+
+## Media Manager 1.1.3 — 2026-11-12（Asia/Taipei）
+
+在 contabo2 将 `media-manager-plugin` 从 1.0.2 升级到 1.1.3，并确认在 A / B / C 网络启用。
+生产网络后台的入口为[设置 → 共享图片](https://www.courtvoro.com/wp-admin/network/settings.php?page=mmp-shared-media)。
+
+发布包为 `runtime/packages/media-manager-plugin-1.1.3.zip`。
+SHA-256 为 `eb30ae21f4ad4bd2d43e74b6db9b81cc8be26f7a90828c8f211b315472fbed70`。
+部署前备份位于 `backups/media-manager-1.1.3-before-20261112T105316Z.KMTAVl/`，
+数据库及 `wp-content` 归档均已通过 SHA-256 校验。需要回退插件时，从现有 1.0.2 安装包重新网络启用。
+
+已通过公网 HTTPS 验证三店首页、REST 路由和认证批量哈希查询，并登录确认共享图片页面正常显示。
+共享库初始为空。验收只查图，未迁移既有媒体，也未创建或删除生产图片。临时验收会话和应用密码均已撤销。
+
+## Media Manager 1.1.4 — A 店旧图登记（2026-11-12，Asia/Taipei）
+
+生产网络升级至 1.1.4，并通过 `wp mmp shared-index` 为 A 店已有图片补建共享索引。
+12,142 个附件全部通过校验。按 SHA-256 去重后，共享库保存 10,085 张原图，原图合计 1,869,907,400 字节。
+每批比对了原附件 ID、图片 URL、哈希和媒体元数据。迁移前后 5,918 条 WooCommerce 图片引用的校验值一致。
+A 店仍使用原附件和原缩略图。B 店已确认能查到共享原图，可按哈希为本店登记。
+
+生产批次清单、校验报告及汇总保存在 `runtime/shared-index-a-20261112/`。
+索引迁移前的数据库备份位于 `backups/shared-index-a-before-20261112T110753Z.WJh7zq/`，已通过 SHA-256 校验。
+发布包为 `runtime/packages/media-manager-plugin-1.1.4.zip`，
+SHA-256 为 `b10ef5f91d2e9fda622f37af73e83bb17647d8eae5087b8ad1dacc9b58eae21c`。
+
+## Media Manager 1.1.5 — 公开图片地址（2026-11-13，Asia/Taipei）
+
+网络启用 1.1.5，并更新容器 Nginx 路由。公开图片使用各店的 `/media/` 地址，已有图片链接在源站以 301 跳转。三店 HTML 缓存版本已更新。
+本次变更保留原文件和附件记录。上传目录禁止列目录，WooCommerce 私有下载和共享原图目录仍受保护。
+已通过公网校验样例新图字节与原文件一致、未缓存旧链接返回 301，以及 A / B / C REST 入口均返回 200。Cloudflare 缓存的旧图可继续返回 200，直至缓存过期。
+
+生产回退配置为 `runtime/media-url-before-20261113T040346Z.YOjB1Z/default.conf`，插件回退包为 `runtime/packages/media-manager-plugin-1.1.4.zip`。回退时先恢复插件和 Nginx 配置，再更新三店页面缓存版本。
+
+## Page Cache：独立插件与 Nginx njs 部署
+
+本次代码新增 `plugin/page-cache-plugin/`，插件名称 **page-cache-plugin**，版本 1.0.0。
+最终使用 **Nginx FastCGI Cache + 官方 njs 动态读取店铺版本**，没有 generation.conf、监听脚本或商品更新时的 reload。
+Tikool 原实现、使用方式和方案取舍见 [页面缓存分析](docs/PAGE-CACHE-ANALYSIS.md)；日常使用见 [插件 README](plugin/page-cache-plugin/README.md)。
+
+**当前状态（2026-11-07，Asia/Taipei）：已部署至 contabo2，A / B / C 店网络启用，正式 `.env` 为 `PAGE_CACHE_ENABLED=1`。三店保留 WooCommerce Coming soon 状态，公开 HTML 暂不写入缓存；店铺开放后，符合条件的页面自动缓存。本地默认开关仍为 0。**
+下面是实际部署步骤。插件安装、Nginx 配置、共享卷和环境开关需要一起发布，单装 ZIP 不会产生页面缓存。
+
+### 配置组成
+
+| 文件 / 卷 | 作用 |
+|---|---|
+| `nginx/nginx.conf` | 加载 `/usr/lib/nginx/modules/ngx_http_js_module.so`，声明 `env PAGE_CACHE_ENABLED` |
+| `nginx/conf.d/page-cache.conf` | 在 **http** 上下文定义缓存区、njs 变量、请求及响应的绕过规则 |
+| `nginx/conf.d/default.conf` | 在已有 **PHP location** 中启用 FastCGI Cache，保留 Multisite rewrite 和私有下载目录保护 |
+| `plugin/page-cache-plugin/nginx/page-cache.mjs` | Nginx 请求中读取、校验路由和版本；按最长路径定位子站，错误时绕过缓存 |
+| `page_cache_state` 命名卷 | PHP / WP-CLI 读写，Nginx 只读；挂载 `/var/run/page-cache/state` |
+| `page_cache` 命名卷 | Nginx 缓存 HTML，挂载 `/var/cache/nginx/page-cache`；不提供给 PHP |
+| `page-cache-init` 一次性服务 | 初始化状态目录为 UID/GID 33、0755；状态 JSON 为 0644，让 Nginx worker 能只读访问 |
+
+当前官方 `nginx:1.28-alpine` 镜像已验证自带兼容 njs（1.28.3 / 0.9.6），不需要构建自定义镜像。替换镜像时须重新执行 `nginx -t` 检查模块。
+PHP 与 Nginx 的 `PAGE_CACHE_ENABLED` 必须一致，Compose 已使用同一环境变量。状态文件位于 Web 根目录之外，不要映射成公开 HTTP 路径。
+
+核心配置已放入上述文件，以下节选用于理解位置，不应重复粘贴到现有配置中：
+
+```nginx
+# nginx.conf 顶层，不在 http / server / location 内。
+load_module /usr/lib/nginx/modules/ngx_http_js_module.so;
+env PAGE_CACHE_ENABLED;
+
+# http 上下文，由 conf.d/page-cache.conf 提供。
+fastcgi_cache_path /var/cache/nginx/page-cache levels=1:2
+    keys_zone=MULTISITE_PAGE_CACHE:32m max_size=512m inactive=60m use_temp_path=off;
+js_import pcp from /etc/nginx/page-cache.mjs;
+js_var $pcp_request_state;
+js_set $pcp_namespace pcp.namespace;
+js_set $pcp_route_enabled pcp.enabled;
+js_set $pcp_private_path pcp.privatePath;
+
+# 原有 PHP location 内，完整的请求/响应检查见 default.conf。
+fastcgi_cache MULTISITE_PAGE_CACHE;
+fastcgi_cache_key "$pcp_scheme|$pcp_method|$host|$request_uri|$pcp_namespace";
+fastcgi_cache_bypass $pcp_skip_cache;
+fastcgi_no_cache $pcp_skip_cache $pcp_response_private $pcp_response_mismatch
+    $pcp_non_html $pcp_bad_status $pcp_head_no_store;
+fastcgi_cache_valid 200 10m;
+fastcgi_cache_lock on;
+fastcgi_cache_use_stale off;
+add_header X-Page-Cache $pcp_cache_status always;
+add_header X-Page-Cache-Version $pcp_namespace always;
+```
+
+默认只缓存匿名、无 Cookie / query string / Authorization 的 GET 200 HTML，支持首页、Shop、商品分类、详情和普通公开页面。
+HEAD 可以读已有 GET 缓存，未命中不写入。购物车、结账、账户、自定义 WooCommerce 私有页面、后台和 API 绕过。
+Coming soon、非公开站点及 WooCommerce 地理定位模式不存储页面。不要忽略 Set-Cookie、Cache-Control 或 Vary 来强行获得 HIT。
+
+### 本地打包并发送到现有 contabo2
+
+在本机项目目录执行，发布包只包含页面缓存相关代码及配置，**不包含 `.env`、订单、数据库、uploads 或其他店铺代码**：
+
+```bash
+cd /Users/dodo/Documents/wordpress-sites/mutisite-shop
+./scripts/package-page-cache.sh
+scp runtime/packages/page-cache-deploy.tar.gz root@contabo2:/root/page-cache-deploy.tar.gz
+```
+
+再在服务器执行。先备份当前数据和配置，保留正式 `.env`，以关闭状态安装和验收配置：
+
+```bash
+ssh root@contabo2
+cd /root/wordpress-sites/mutisite-shop
+./scripts/backup.sh
+umask 077
+rollback_dir="runtime/page-cache-before-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$rollback_dir"
+cp -p compose.yaml "$rollback_dir/compose.yaml"
+cp -p nginx/conf.d/default.conf "$rollback_dir/default.conf"
+cp -p .env "$rollback_dir/env.before"
+printf '%s\n' "$rollback_dir" > runtime/page-cache-last-rollback-path
+
+tar -xzf /root/page-cache-deploy.tar.gz --no-same-owner -C /root/wordpress-sites/mutisite-shop
+docker compose config --quiet
+# nginx -t 在一次性容器内校验新配置，现有服务仍运行。
+PAGE_CACHE_ENABLED=0 docker compose run --rm --no-deps -T nginx nginx -t
+PAGE_CACHE_ENABLED=0 docker compose up -d --wait --wait-timeout 120 wordpress nginx
+./scripts/wp.sh plugin install /opt/mutisite/packages/page-cache-plugin.zip --force --activate-network
+./scripts/wp.sh page-cache purge --all
+./scripts/wp.sh page-cache status --all --format=json
+docker compose exec -T nginx nginx -t
+```
+
+不要重复执行首次数据库迁移或 `finalize-contabo2.php`，本功能只更新配置和安装独立插件。
+新环境仍可使用 `scripts/setup.sh`：已集成本插件打包和网络启用，全局缓存保持默认关闭。
+
+### 启用及验收
+
+在正式 `.env` 中设置（首次阶段保持 0，准备启用时改为 1）：
+
+```dotenv
+PAGE_CACHE_ENABLED=1
+```
+
+然后让 PHP 和 Nginx 一起使用新环境变量，并发布全部店铺版本：
+
+```bash
+docker compose config --quiet
+docker compose up -d --wait --wait-timeout 120 wordpress nginx
+./scripts/wp.sh page-cache purge --all
+./scripts/wp.sh page-cache status --all --format=json
+```
+
+后台「工具 → Page Cache」可管理当前店铺；网络后台「设置 → Page Cache」可清全网络。
+“状态已发布”是文件发布状态，不能替代真实 HTTP 验收。管理员登录或浏览器已有 Cookie 时看到 BYPASS 是正常行为。
+若 WooCommerce 仍为 Coming soon，本插件不会将首页等页面存入缓存；店铺正式开放须按原有业务安排操作。
+
+先针对首页执行两次**无 Cookie 的 GET**（不要只用 `curl -I` 预热，也不要附加随机参数）：
+
+```bash
+curl -sS -D - -o /dev/null https://www.courtvoro.com/
+curl -sS -D - -o /dev/null https://www.courtvoro.com/
+# 同样检查实际 Shop URL、一个商品分类 URL、一个商品 URL。
+```
+
+预期 `X-Page-Cache: MISS` → `HIT`，`X-Page-Cache-Version: 1-...`。
+修改 A 店商品价格后，A 店首页、Shop、分类和详情应切换新版本、重新 MISS → HIT；B 店版本及 HIT 不变。
+错误响应、私有 Cache-Control / Set-Cookie 或 HTML 之外的响应不会存储，可能持续 MISS。
+
+检查必须绕过的请求：
+
+```bash
+curl -sS -D - -o /dev/null -H 'Cookie: wp_woocommerce_session_test=1' https://www.courtvoro.com/
+curl -sS -D - -o /dev/null https://www.courtvoro.com/cart/
+curl -sS -D - -o /dev/null https://www.courtvoro.com/checkout/
+curl -sS -D - -o /dev/null https://www.courtvoro.com/my-account/
+curl -sS -D - -o /dev/null https://www.courtvoro.com/wp-json/
+```
+
+应为 `BYPASS`，并按业务核对自定义私有网址。若网站 Cookie 策略使 HIT 较少，不应单独在 Nginx 放宽规则，需同时审计 PHP、njs 和 Nginx 的个性化判断。
+
+外层宿主 Nginx 的已有 HTTPS 代理保持不变，继续传递正确的 `Host` 和 `X-Forwarded-Proto https`，上游只监听 loopback 8087。
+宿主层不再增加 `proxy_cache`；Cloudflare 不应强制缓存整站 HTML。若已有此类边缘规则，需协调停用或实现其清理，否则源站更新不能清除边缘旧页面。
+
+### 日常维护、导入、回退
+
+```bash
+# 单店清理；商品/库存/普通页面修改会自动执行等效失效。
+./scripts/wp.sh --url=https://www.courtvoro.com page-cache purge
+# 整个网络。
+./scripts/wp.sh page-cache purge --all
+# 大批导入：禁用当前店，完成后重新启用并切换新版本。
+./scripts/wp.sh --url=https://www.courtvoro.com page-cache disable
+# 执行导入……
+./scripts/wp.sh --url=https://www.courtvoro.com page-cache enable
+```
+
+直接 SQL 更新不会触发 WordPress 事件，导入完成后必须手动 purge。数据库恢复、主题/插件部署完成后也应执行 `purge --all`。
+Nginx 自动回收旧版本 HTML，状态卷损坏/缺失则绕过缓存；修复目录权限并执行 `purge --all` 可重建状态。
+只改商品内容无需 reload；更改 Nginx 配置、njs 代码或环境变量属于部署更新，需要 `nginx -t`，并重载或重建 Nginx 使代码生效。
+
+临时关闭整站缓存：将 `.env` 的 `PAGE_CACHE_ENABLED` 改为 0，然后执行：
+
+```bash
+docker compose up -d --wait --wait-timeout 120 wordpress nginx
+# 可继续正常使用插件管理，也可按正常流程网络停用。
+./scripts/wp.sh plugin deactivate page-cache-plugin --network
+```
+
+不要在仍引用 njs 文件的 Nginx 配置下直接删除该文件。完整回到改造前配置，可恢复本次保存的三个文件：
+
+```bash
+rollback_dir="$(cat runtime/page-cache-last-rollback-path)"
+cp -p "$rollback_dir/compose.yaml" compose.yaml
+cp -p "$rollback_dir/default.conf" nginx/conf.d/default.conf
+cp -p "$rollback_dir/env.before" .env
+docker compose config --quiet
+docker compose up -d --wait --wait-timeout 120 wordpress nginx
+```
+
+回退只恢复代码和配置，不回滚上线后产生的订单数据库。两个缓存相关卷均为可重建数据，无需删除任何数据库卷。
+
+### 本地验证记录（2026-11-07）
+
+本地真实 HTTP 集成检查 **44 项通过**，包括：首页、Shop、分类页 HIT；改价后这些页面立即 MISS 并显示新价格；库存、定时促销和原生展示元数据更新失效；A / B 域名与子目录站隔离；私有请求绕过；损坏状态文件失效关闭；禁用/启用与正常网络停用；Nginx worker PID 在内容失效时保持不变。
+
+测试源码位于 `tests/page-cache/`，结果为忽略 Git 的 `qa/page-cache/http-results.json`。
+临时页面、商品、分类、子站及修改过的选项均已清理/恢复；全局开关恢复为 0，本地保留插件网络启用以便后续部署。
+
+需要重新运行时：
+
+```bash
+node --test tests/page-cache/test-runtime.mjs
+python3 tests/page-cache/test-http.py
+```
+
+HTTP 测试只允许本地 `www.brandx.local`，会短暂开启本地缓存，结束恢复关闭。不要在正式环境运行测试夹具。
+
+### 正式上线记录（2026-11-07，Asia/Taipei）
+
+已在 `root@contabo2:/root/wordpress-sites/mutisite-shop` 安装并网络启用
+`page-cache-plugin` 1.0.0，PHP-FPM / WP-CLI / 容器 Nginx 均使用 `PAGE_CACHE_ENABLED=1`。
+缓存配置位于 **Docker Compose 的 Nginx 容器**（`mutisite-shop-nginx-1`）；
+主机 Nginx 保持原有 HTTPS 代理，没有新增主机级页面缓存。
+
+上线前备份：`backups/*20261106T174903Z*`（UTC，数据库、wp-content 和校验文件）。
+配置回退目录：`runtime/page-cache-before-20261106T174925Z`，含原 Compose、PHP location 配置和私有 `.env` 副本。
+本次使用的部署包 SHA-256：
+`183ef0e75abbc75f1a201ba7c8a5cf9f9cc431f1350e565a108b9a250b345af6`。
+插件安装包 SHA-256：
+`8f22b0ff2100c12bb82e729de899424cd7f6415c69a7f0c2330840593102e167`。
+后续仅更新文档再打包时，部署包校验值会变化；本记录指实际首次上线使用的归档。
+
+正式验证：
+
+- A / B / C 的全局和单店开关均为 true，状态已发布，无写入错误。
+- 公网 HTTPS 共 24 个页面/请求检查通过；购物车、结账、账户、REST、Cookie 和 query string 为 BYPASS。
+- 清理 A 店后，A 店版本立即变化，B / C 版本不变；Nginx worker PID 保持不变。
+- 三店 `woocommerce_coming_soon=yes` 保留，首页为 MISS，未缓存 Coming soon 内容；Cloudflare 为 DYNAMIC。
+
+上线状态记录：`runtime/page-cache-status-20261107.json`；隔离与不重载验证记录：
+`runtime/page-cache-invalidation-20261107.json`；公网响应记录：`runtime/page-cache-http-20261107.json`。
+店铺正式开放后，再按上一节对首页、Shop、分类及商品页验证 MISS → HIT。
+
+## mutisite-promotions 2.0.0 / CourtVoro 0.2.26（2026-11-18）
+
+将 `courtvoro-promotions` 重命名为 `mutisite-promotions` 并网络启用，旧插件停用后移除。取消独立 CourtVoro Offers 页面，原生 Coupon → General 增加「参与自动优惠并展示」。A 店 47376 / 47377 已迁移为勾选状态；B/C 无勾选券。原生券金额、门槛、有效期、状态及各站币种核对未变，A 店内存购物车的原有边界、数量、降档与免邮检查通过，无订单或持久购物车。
+
+主题使用通用展示 API；页面短代码更新为 `mutisite_*`，不注册旧 `courtvoro_*` 短代码。旧独立配置地址转到原生 Coupons 列表。优惠勾选元数据、历史代码、会话记录、缓存和过期任务按站点隔离。
+
+备份：`/root/wordpress-sites/mutisite-shop/backups/mutisite-promotions-2.0.0.WMdc9i/`，含主题 0.2.25、旧插件 1.1.0、网络/单站启用状态、各站原 option / Coupon 元数据 / 原短代码页面正文（state.json）。回退需停用新网络插件，恢复旧插件/主题与 state.json 对应各站状态，然后清缓存。
+
+本地验收脚本：`check-courtvoro-promotions-local.php`、`check-mutisite-promotions-local.php`。包括原生勾选保存/权限/Nonce、私人券手动使用、取消参与、迁移、展示、过期和使用量、跨站同代码不同金额/币种、B 修改不刷新 A 缓存、跨站 Cron 调度。
+
+## CourtVoro 0.2.27 商品描述与评论（2026-11-19，Asia/Taipei）
+
+A 店主题升级至 0.2.27。商品页移除 Additional information，将 Description 与 Reviews 直接上下展开，优化描述表格、窄屏显示、评论列表和原生评分表单。业务插件和店铺配置保持原值，B/C 继续使用 Storefront 4.6.2。正式实际版本为 WordPress 7.1.4 / WooCommerce 11.2.2，本地为 7.0.4 / 11.1.2。
+
+发布包：`runtime/packages/courtvoro-0.2.27.zip`；SHA-256：`53ea53ba45cbe38eccbe9cd4d3d78d916cf008894fee2c13133156a879236f8a`。更新前核对主题文件与旧包一致，备份保存在服务器 `backups/courtvoro-sections-0.2.27.dbvYWl/`，含 `courtvoro-0.2.26.tar.gz`、校验值与各站主题及页面分配快照。回退恢复该主题归档，再清理 A 店页面缓存；无需恢复数据库。
+
+本地验收真实评分评论提交、变体 M 和定制 `007` 加购、区块购物车与结账、隔离待付款订单确认和账户页面；临时数据已清理，Coming soon 已恢复。正式商品页只读检查 320、390、1440px 布局，保留商品数据和原生评论权限。主题 PHP 语法检查通过，部署后已清理 A 店页面缓存。截图与验收记录位于 `qa/courtvoro-0.2.27/`。
+
+## CourtVoro 0.2.28 全站 Toast（2026-11-19，Asia/Taipei）
+
+A 店升级至 0.2.28，经典 WooCommerce 通知及区块 Notice Banner / Snackbar 统一为 Toast，覆盖加购、优惠券、账户和交易页面。成功及普通信息按长度自动收起；错误、警告、带操作链接的通知保留至关闭或失效。支持暂停计时、消息去重、动态更新、原生操作代理及键盘关闭。字段校验仍留在对应输入框。B/C 继续使用 Storefront 4.6.2。
+
+发布包为 `runtime/packages/courtvoro-0.2.28.zip`，SHA-256 为 `091afb51300c87d417730d546992b8c899d6e471a1c4bfe444d4411e03618f5f`。更新前版本及原文件校验通过；服务器备份目录为 `backups/courtvoro-toasts-0.2.28.j3kjrx/`，含 `courtvoro-0.2.27.tar.gz`、校验和与页面/主题配置快照。回退恢复该主题归档并清理 A 店缓存，无需恢复数据库。
+
+本地完成真实加购、优惠券应用/移除、账户错误、区块结账错误、待付款订单确认及 320/390/1440px 检查。临时数据和测试脚本已移除，原设置恢复。正式浏览器与源站只读验收通过，购物车、结账、账户、REST 均绕过缓存；空车访问结账正常跳转至购物车。正式安装后 SSH 曾中断，重连已确认 0.2.28 并完成 A 店缓存清理。记录位于 `qa/courtvoro-0.2.28/`。
+
+## CourtVoro 0.2.29 购物车（2026-11-19，Asia/Taipei）
+
+A 店升级至 0.2.29。购物袋右上角按商品总件数显示气泡，空车隐藏；兼容原生区块数量更新、经典加购及跨页/同源页面同步。满车使用商品列表与汇总卡片，手机保留原生固定结账入口；空车使用购物引导和主题新品卡片。购物车、结账页面内容及分配、商品与优惠/支付业务规则保持原样。B/C 未启用 CourtVoro。
+
+发布包：`runtime/packages/courtvoro-0.2.29.zip`；SHA-256：`41d6efb8c3e34ef27cdb5ef0f89f35adb39dc7f69be9c49ca965cdf04ee5045f`。更新前旧版本和四个修改文件的校验值匹配。服务器备份目录为 `backups/courtvoro-cart-0.2.29.2JijdY/`，含 `courtvoro-0.2.28.tar.gz`、校验和与各站页面/主题配置快照。回退恢复主题归档并清理 A 店页面缓存，无需回滚数据库。
+
+本地验证总件数 0/1/2/3/4/101、跨页更新、最后一件移除、优惠券金额、定制 `007`、结账、账户及游客验证后的订单确认。临时数据已清理，Coming soon 恢复。正式空车在 1440/390/320px 浏览器和源站 HTTP 验收通过；原生购物车 API、购物车、结账及账户绕过缓存，独立匿名数量为 0，首页不新增购物车会话 Cookie。正式订单和购物车未用于写入测试。记录与截图见 `qa/courtvoro-0.2.29/`。
+
+
+## Auto Apply Coupons 1.2.0-local.1（2026-11-19）
+
+已网络发布 StoreApps Auto Apply Coupons 的本地维护版，接管原 `mutisite-promotions` 2.0.0。设置入口保持 WooCommerce → Settings → Auto Apply Coupons，原单选改多选，存储每站原生优惠券 ID 数组。自动选取符合原生限制的最高门槛档位，升降档、撤销、手动券优先和旧会话迁移均由统一 totals 同步处理，兼容区块 Store API。保留原生券数据、订单和用量。
+
+A 店 47376 / 47377 已迁移，继续满 $99 优惠 15%、满 $199 优惠 20%；B/C 均为空选择。旧 Coupon 复选框已去除，原元数据只保留供回退。展示和配送文案、缓存及到期处理合入新插件；内部兼容旧主题/政策短代码，CourtVoro 仍为 0.2.29，B/C 主题未变。设置 Update URI，防止官方单券版自动覆盖本地代码。
+
+`mutisite-promotions` 已停用并从正式 WordPress 和本地运行源码移除；`mutisite-auto-apply-compat.php` MU 桥与旧 Cron 同时移除。正式站退出维护模式，插件目录与原生券/展示前后对比检查通过。
+
+回退备份：`backups/auto-apply-1.2.0.yQSGlp/`，含 `plugins.tar.gz`、旧 MU 桥、`state.json`、`after.json`、`migration.log` 和 `verification.json`。回退仅恢复插件代码与插件配置；不要恢复整库覆盖新订单。发布脚本带失败回退，入口为 `scripts/deploy-auto-apply-local-fork.sh`。
+
+发布 ZIP：`runtime/packages/auto-apply-coupons-1.2.0-local.1.zip`，SHA-256 `e87c09dba0610610ee75c8d38b861d54d71720fc30351eb40f32f6a24c14fa6d`。源码及许可证说明见 `plugin/auto-apply-coupons-by-smart-coupons-for-woocommerce/FORK.md`。完整回归在本地 WooCommerce 11.2.2 完成；正式 WooCommerce 11.2.2 以非持久内存购物车核验边界及降档，无正式订单或测试券写入。浏览器覆盖多选搜索/保存、商品优惠、区块购物车和结账、待付款订单明细、空车与账户。测试数据已清理，Coming soon 恢复。详见 `docs/AUTO-APPLY-COUPONS-REPLACEMENT.md` 和 `qa/auto-apply-1.2.0/`。
+
+## CourtVoro 0.2.30：Checkout（2026-11-19）
+
+A 店原生 WooCommerce 11.2.2 Checkout 区块保持不变，主题新增只在主结账表单加载的 `assets/checkout.css`、`inc/checkout.php` 和 `template-parts/checkout-heading.php`。标题/留白与购物车统一，表单按原生步骤呈现白色圆角卡片，国家/州下拉、浮动标签、焦点及错误样式统一；桌面使用 836px / 400px 双栏，摘要固定在可视区，手机保留原生摘要展开、配送及付款控件。长商品名、尺码、定制文字、折扣与运费完整呈现。确认页、补付、购物车及账户不加载这份专用 CSS。
+
+本地 WordPress 7.0.4 / WooCommerce 11.2.2 验收 1440 / 390 / 320px，无横向溢出；覆盖游客、空表单错误、无效券、不同账单地址切换、数量及自动优惠、免邮、COD 本地下单与订单返回。实测商品 $138.60、折扣 $20.79、运费 $0、总额 $117.81，订单保留 M / `007`。测试邮件拦截，无真实付款。正式验收为只读资源/页面和配置核对；外部支付网关未做实付测试。
+
+2026-11-19 用户明确授权上传并发布后部署，正式 WordPress 7.1.4 / WooCommerce 11.2.2，A 主题 0.2.30，B/C 仍为 Storefront 4.6.2。原生券、优惠展示、插件、币种、可见性和页面分配前后未变。CSS 线上字节校验一致，仅主结账加载；匿名空车访问 Checkout 302 返回 Cart，BYPASS 正常。
+
+发布包：`runtime/packages/courtvoro-0.2.30.zip`；SHA-256：`66d3085150d746f5fe9ef56130007b3b9c762805d3acacca8d74ca8997188bba`。从正式主题原样归档叠加六个结账相关文件打包，保留工作区既有 `assets/cart.css` 修改，本次未将其发布；不打包 `.DS_Store`。`runtime/packages/courtvoro.zip` 指向本次正式包。
+
+正式备份：`backups/courtvoro-checkout-0.2.30.PrAi6z/`，含 `courtvoro-0.2.29.tar.gz`、`state.json`、`after.json` 和 `verification.json`。发布脚本 `scripts/deploy-courtvoro-checkout-0.2.30.sh` 校验旧源文件并在失败时回退。回退恢复该主题归档、清主题信息缓存与 A 店页面缓存，无需回滚订单或整库。记录及截图见 `qa/courtvoro-0.2.30/`。
+
+## CourtVoro 0.2.31：个人中心（2026-11-20，Asia/Taipei）
+
+用户明确授权上传发布/回退脚本并更新 A 店后，已通过 `scripts/deploy-courtvoro-account-0.2.31.sh` 发布。正式 WordPress 7.1.5 / WooCommerce 11.2.2，A 店主题为 CourtVoro 0.2.31，B/C 保持 Storefront 4.6.2。A 店发布前已有的注册开启设置保持开启；本次未修改注册、页面分配、优惠券、展示优惠或网络插件配置。
+
+个人中心沿用原生 My Account 短代码和端点，无 WooCommerce 模板覆盖。主题增加账户专用样式、用户侧栏和快捷入口，统一登录/注册、订单、地址、个人资料、找回密码及空列表的卡片、输入框和移动布局。空订单/下载列表作为持久内容展示，操作与错误通知继续使用全站 Toast。
+
+本地在 1440 / 390 / 320px 验证登录/退出、错误 Toast、注册开启/关闭布局、原生资料及地址保存、订单明细（M / `007`）、跨客户订单访问拒绝、空订单/下载与找回密码请求。找回邮件由本地拦截器捕获，无真实邮件或付款。临时客户、订单、商品、邮件拦截器及捕获文件均已移除，本地 Coming soon=yes、registration=no 已恢复，见 `qa/courtvoro-0.2.31/cleanup.json`。
+
+正式站只读验收：个人中心 HTTP 200、缓存 BYPASS；账户 CSS 和 Toast JS 与发布源码字节一致。1440px 登录/注册双栏、390px 单栏，无横向溢出；未登录真实客户或访问正式订单。截图和核对记录见 `qa/courtvoro-0.2.31/`。
+
+发布包 `runtime/packages/courtvoro-0.2.31.zip`，SHA-256：`a517ea970d6a76c44b9d4b25362d95e8942ddf4672928a46ffa61f307f02a2cd`；`runtime/packages/courtvoro.zip` 已同步。归档从已发布 0.2.30 叠加七个账户相关文件构建，保留工作区原有 `assets/cart.css` 修改且不将其发布，排除 `.DS_Store`。
+
+正式备份：`/root/wordpress-sites/mutisite-shop/backups/courtvoro-account-0.2.31.Rqj4na/`，含 `courtvoro-0.2.30.tar.gz`、`state.json`、`after.json` 和 `verification.json`。发布前旧主题源文件校验及发布后配置一致性检查均通过。回退恢复该主题归档，再清主题信息缓存与 A 店页面缓存，无需回滚订单或数据库。
+
+## CourtVoro 0.2.32：页脚与 Edition 筛选（2026-11-22，Asia/Taipei）
+
+用户明确要求修订后直接发布线上，A 店已更新至 CourtVoro 0.2.32。正式 WordPress 7.1.5 / WooCommerce 11.2.2，B/C 保持 Storefront 4.6.2。页脚上部为品牌简介、5 个 Audience、11 个 Edition、购物帮助及静态信息入口，下部为 30 支球队的字母序目录。默认球队取本店实际分类映射并避免重复；不以分区替代球队。简介通过原生自定义器 Footer 编辑，原 Footer menu 保留，新增可选 Footer teams / Footer information 菜单位置。
+
+Shop 与商品分类页共用 Edition / Audience / Size / Season 筛选，支持原生自定义及全局属性；组内 OR、组间 AND，分类页保留当前分类范围。属性索引缓存升级版本，避免旧缓存漏掉 Edition。页脚属性入口从本店 Shop 页面生成，仅带所选属性并定位商品列表，不继承当前页面的分类、搜索或其他筛选。
+
+本地验收 1440 / 768 / 390 / 320px，宽度无溢出，手机链接至少 44px 高。30 个球队分类链接返回 200；16 个属性快捷链接与预期商品精确匹配，含组合及空结果共 18 例。先前页脚稿还检查了商品、区块购物车/结账和原生账户页面。临时球队、商品、页面和菜单已全部清理，Coming soon/菜单分配恢复；未下单或发邮件。
+
+正式只读验收：57 个页脚链接全部 200，CSS 与发布源码字节一致。Shop 的 16 个属性链接与 Boston Celtics 分类的 Audience=Men + Edition=Icon Edition 组合结果，共 174 个不同商品 ID 已与原生属性逐项核对，分类结果也均属于 Boston Celtics。浏览器验证分类筛选复选框、活动条件和手机双列球队目录；购物车、账户及 REST 均为 BYPASS。截图与核验结果位于 `qa/courtvoro-0.2.32/`。
+
+发布包：`runtime/packages/courtvoro-0.2.32.zip`；SHA-256：`76b00611b2032a4e57f5d225a3d85884669f29d9558c9eb55f7f4ffe6b0014a9`。从 0.2.31 原包叠加 functions.php、footer.php、style.css、inc/footer.php、assets/footer.css、inc/shop-filters.php 和 README.md 构建，保留工作区既有 cart.css 修改而不发布。canonical `runtime/packages/courtvoro.zip` 已同步最终包。
+
+正式备份：`/root/wordpress-sites/mutisite-shop/backups/courtvoro-footer-0.2.32.3W1Ayq/`，含 `courtvoro-0.2.31.tar.gz`、菜单/页面/设置快照、优惠业务快照及发布核验 JSON。发布前旧主题全文件校验及发布后菜单、页面、配置、优惠券和其他店主题一致性检查通过。脚本 `scripts/deploy-courtvoro-footer-0.2.32.sh` 带失败回退。人工回退恢复主题归档，再清主题元数据与 A 店页面缓存，无需回滚订单或整库。

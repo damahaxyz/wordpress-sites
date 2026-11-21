@@ -89,6 +89,7 @@ final class Collections {
             if (!term_exists($parent,'product_cat') || !get_term_meta($parent,'_gsm_collection',true) || (int)get_term_meta($parent,'_gsm_brand_id',true)!==Brands::id() || !isset($rules[$parent]) || !empty($rules[$parent]['deleted_at']) || $parent===$id || ($id && term_is_ancestor_of($id,$parent,'product_cat'))) { throw new \RuntimeException('父级必须是同店铺未删除的商品集合，不能选择自身或子级。'); }
         }
         if ($value['image'] && (!wp_attachment_is_image($value['image']) || get_post_field('post_status',$value['image'])!=='inherit')) { throw new \RuntimeException('集合图片必须来自当前店铺媒体库。'); }
+        if($value['image']&&class_exists('GroupShop\\MediaManager\\MediaLibrary')&&get_option('gsm_media_ready')&&!\GroupShop\MediaManager\MediaLibrary::usable((int)$value['image'],Brands::id())){throw new \RuntimeException('集合封面只能使用公共或当前品牌资源。');}
     }
     public static function ids(mixed $values): array {
         if (!is_array($values)) { $values=explode(',',(string)$values); }

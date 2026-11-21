@@ -5,6 +5,10 @@ $mode = $argv[1] ?? 'check';
 $root = '/var/www/html';
 $files = [];
 $directories = [$root, $root . '/wp-content'];
+// The uploads authorization entry lives outside the webroot, but remains code.
+if (is_file('/opt/gsm-media-auth.php')) {
+    $files[] = '/opt/gsm-media-auth.php';
+}
 foreach ([$root, $root . '/wp-content'] as $directory) {
     foreach (new DirectoryIterator($directory) as $entry) {
         if ($entry->isFile()) {

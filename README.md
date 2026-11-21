@@ -73,6 +73,10 @@ Compose 项目名继续使用 `wordpress`。
 订单级宠物照片上传。默认监听 `127.0.0.1:8085`，MariaDB 通过
 `127.0.0.1:3311` 供 SSH Tunnel 使用。
 
+`mutisite-shop` 是独立的 WordPress Multisite + WooCommerce 网络，支持子目录或子域名店铺。
+默认监听 `127.0.0.1:8087`，MariaDB 通过 `127.0.0.1:3313` 供 SSH Tunnel 使用。
+初始化步骤和新增子店铺命令见 [mutisite-shop/README.md](mutisite-shop/README.md)。
+
 ## 13799 Shop
 
 ```bash

@@ -1,4 +1,16 @@
-# 本地运行、迁移与回滚（0.5.10）
+# 本地运行、迁移与回滚（0.5.12）
+
+## 0.5.12 优惠验收与清理（2026-11-06，仅本地）
+
+源码0.5.12增加六标签中的“优惠设置”，不更改Nginx／Compose／数据库表结构，无自动优惠播种。每店默认满折关闭、免运继承原生区域；本轮验证后恢复原业务设置。SQL备份/private/tmp/group-shop-manager-qa/.identity-private/promotions-v0512/before.sql与source-before.tgz权限600、父目录700；SQL含敏感资料，不能提交或输出。本地原有配送区域／普通运费／地址要求由用户维护，验收未覆盖或重置它们。
+
+复验前重新备份并捕获当前业务基线，不能将本轮before.sql当作未来通用清理基线。继续现有.local QA Compose，以gsm-admin、--url=http://www.main.local、.identity-private:/gsm-private:rw运行tests/group-shop-manager/promotions-v0512.php prepare → runtime → http-prepare，再从/private/tmp/group-shop-manager-qa运行scripts/group-shop-manager/check-promotions-v0512-local.py，完成浏览器检查后执行PHP cleanup。prepare若存在fixture.json立即拒绝，不删除保护或覆盖中断清单。HTTP使用现有私有管理员密码与本轮合成员工，只退出自己建立的会话；凭据／nonce／cookie不入报告。运行计价用临时AQ配送区，因已有区域可重叠，仅在该PHP进程的原生区域缓存中指定合成地址到测试区，不改变存储优先级；实际HTTP区域匹配不由此断言。
+
+私有fixture保存随机前缀、精确商品／订单／券／页面／配送区／员工ID、原表摘要与七品牌bank及测试期预期revision。http-prepare只给A／B临时购物车／结账页绑定；优惠配置只改测试A／B。cleanup先检查并发配置和业务订单引用，只还原本轮优惠／页面字段，保留缓存generation／清理时间／原因；可按私有清单续跑，不覆盖其他变化。HPOS删除后若留订单备注，另按精确合成订单ID用原生评论API清理。不能通过恢复整库让摘要通过。
+
+43运行、34HTTP通过，另浏览器验证后台增删档、商品details、经典总额、Cart Blocks增量到18%／164及自动券chip隐藏。清理5商品、5页面、6订单、2券、1配送区及其方式配置、1员工和订单备注；原九张业务／身份表、三配送表、四HPOS表及身份／媒体文件索引摘要一致，七品牌业务配置／注册表一致。仅缓存清理记录及管理员正常测试登录的活动元数据可更新，未撤销用户原会话。当前72公共＋72主店商品、72附件、2后台账号；活动示例不保留。公开结果qa/promotions-v0512/，fixture已删除，私有备份保留。
+
+代码回退需使用匹配单站源码和备份并保护用户后续编辑。已创建订单的优惠快照、原生商品／coupon行不得因规则修改而批量改写。当前没有生产发布／连接、邮件投递或付款；第三方促销插件、外部强制HTML缓存、网关和退款流程需另行验证。
 
 用户要求后续改动只在本地验证，收到新的明确发布通知前不得部署、连接生产执行转换或清理旧站点表。线上版本仅沿用此前记录 0.2.2，本次未连接核实或变更；根目录 DEPLOYMENT.md 为历史生产记录，不能当作本次执行授权。
 
@@ -183,3 +195,48 @@ WP-CLI继续使用当前compose、gsm-admin、--url=http://www.main.local及.ide
 运行核对九张业务／身份表哈希、用户资料／权限／会话元数据及七品牌注册／业务bank一致（测试登录仅正常更新wc_last_active活动日期），仍72公共＋72主店销售商品；两个新头信息／翻译域／PHP API正常，45个插件PHP及页脚通过语法检查，43项真实HTTP含七店首页、资源、原目录、SEO隔离与后台新入口／旧书签／插件列表通过。本次测试管理员会话已退出，不撤销用户其他会话。
 
 回滚需匹配恢复SQL、两个源码包、Compose和脚本及对应active_plugins，再重建本地Web容器；不要只恢复旧文件名或重新激活业务插件来替代切换记录。生产的现有旧插件及渠道启用状态未核实；未来必须另获发布授权，成套切换挂载、启用路径、缓存和回滚方案，不能直接把本次本地更名当成已上线。
+
+
+## 0.5.11／media-manager-plugin 0.1.0（2026-11-06，仅本地）
+
+用户授权旧插件不合适时直接开发新资源插件。WP Media Folder 5.5.2 核心包仅做本机源码评估，未安装／启用／保留第三方代码；详见独立插件 ASSESSMENT。当前新插件已本地启用，主插件0.5.11；product-addon-plugin仍3.8.5、trovesia-channel仍禁用。生产未连接、未部署。
+
+本轮私有成套备份位于 `/private/tmp/group-shop-manager-qa/.identity-private/media-v010/`：before.sql、uploads-before.tgz、source-pre-enable.tgz、compose-before.yaml／compose-before.qa.yaml、nginx-before.conf／nginx-before.qa.conf；其中源码包是启用前候选源码，回退必须同时使用单独保存的门禁前配置和SQL中的原启用列表。baseline.json保存本轮初始化前的posts、postmeta、七品牌bank及72原图SHA256，usermeta-before.json从SQL提取用于原账号权限核对，均私有，不提交。不要输出SQL、密码、会话或fixture全文。
+
+QA security 已从缺失路径修正为指向项目security的符号链接；插件／主题／脚本／测试链接仍用原QA目录，不改项目名和数据库卷。auth PHP绑定采用create_host_path:false，缺失文件直接报错，避免Docker自动建立空目录。新插件源码在WordPress／Nginx挂载；auth PHP在FPM只读挂载。两份Nginx对uploads先内部授权再静态输出，保留nosniff和Referrer-Policy；安全基线脚本校验新插件与auth挂载，filesystem-audit将webroot外auth文件纳入摘要。这些生产配置仅准备源码，未执行生产基线或部署脚本。
+
+显式setup已完成且不可重跑：原72附件皆有公共商品主图证据，故归公共；建立8根目录与448文件索引。原ID、物理目录与文件不搬动。待确认附件／未登记文件默认拒绝。新建／更名品牌同步根目录，不默认改变媒体归属。跨根转公共／转品牌操作当前关闭，避免旧商品引用失效；停用／卸载保留数据，门禁仍拒绝全部uploads。
+
+复验仅使用当前本机Compose，不能执行旧qa-bootstrap.sh（会转换Multisite）或旧重置／迁移套件。命令模式：
+
+```sh
+docker --context desktop-linux compose \
+  --project-directory /private/tmp/group-shop-manager-qa \
+  --env-file /private/tmp/group-shop-manager-qa/.qa.env \
+  -f scripts/group-shop-manager/compose.qa.yaml --profile tools \
+  run --rm -T -v /private/tmp/group-shop-manager-qa/.identity-private:/gsm-private:rw \
+  wpcli --allow-root --user=gsm-admin --url=http://www.main.local \
+  eval-file /gsm-tests/media-manager-fixture.php
+```
+
+先查看私有状态和备份。fixture存在时不能重新建立；本轮成功清理后已删除fixture.json。运行顺序：media-manager-fixture.php → check-media-manager.php → scripts/group-shop-manager/check-media-manager-local.py → check-media-gate-local.py → cleanup-media-manager.php → media-manager-final.php。Python gate探针只移除新插件启用项，不执行停用钩子，并finally恢复原列表；若中断，先检查gate-active.json并用media-manager-gate-state.php restore（必须--skip-plugins --skip-themes）恢复。不得暂停主插件。所有HTTP固定七个注册.local Host和loopback，登录只使用本机私有密码，报告不含凭据。
+
+未来若用户已经编辑过业务，必须先刷新私有基线及成套备份并复核脚本断言，不能把本轮初始化前快照当作新基线；绝不为通过测试恢复旧业务资料。清理只处理后缀／ID匹配的合成资料，发现实际订单引用立即停止；本轮删除4个合成附件、2个商品、1页面、2员工，临时子目录已在HTTP测试内删除。检查并移除1个本轮中断产生的额外Python登录会话，保留其他既有会话；正常登录可更新wc_last_active，不宣称活动日期不变。
+
+清理核对原posts、4468条原postmeta、72原图SHA256、七品牌注册／业务配置与原用户资料权限，保留144父商品、72附件、2后台账号；新增公共归属元数据、8目录、448索引为本次有意变更。运行／HTTP、浏览器、停用门禁、最终清理及配置语法结果见qa/media-manager-v010/。第三方CDN、对象存储、图片转换器／自定义接口必须适配索引与域名授权，未做并发压测。未来部署仍需用户明确授权并单独评估生产旧媒体归属和缓存，不能直接上传插件或盲跑历史deploy脚本。
+
+
+## 媒体文件夹 0.1.1 本地UI补充（2026-11-06）
+
+仅媒体插件更新0.1.1，主插件仍0.5.11。在原生媒体库和选图弹窗添加新建文件夹入口，完整路径及页面内名称表单；沿用现有嵌套term归属继承。当前未修改服务端授权、索引或Nginx。私有media-folders-v011/before.json保存六个原生业务表和文件索引摘要；浏览器建立公共／品牌各两级、4个合成空目录。按明确名字、owner、parent核对后只删该4目录，全部原表和索引摘要保持，刷新确认无测试目录。私有check.php的before拒绝覆盖旧基线，不能不经检查重复使用。报告和示例截图见qa/media-manager-v011/；未重跑初始化／重置，无生产操作。
+
+
+## 媒体库左树与右键菜单0.1.2（2026-11-06，仅本地）
+
+主插件仍0.5.11；媒体插件0.1.2统一到原生媒体库网格／列表／选图弹窗。顶部品牌范围和左树目录为两个独立参数，查询强制AND；移除独立资源目录菜单／页面，旧GET302、POST410。原文件门禁／索引结构及Nginx／Compose未变。当前不包含颜色管理或额外权限编辑。
+
+本轮使用media-layout-v012.php prepare建立每轮新摘要与私有fixture，路径为/private/tmp/group-shop-manager-qa/.identity-private/media-layout-v012/。包含7张原生表（posts／postmeta／terms／termmeta／term_taxonomy／term_relationships／users）及身份索引和文件索引摘要；创建3合成附件、5目录、1临时A员工，UI右键另建1空目录并立即登记私有清单。16项运行校验覆盖目录归属、品牌／目录交集、非法范围、全库查看及编辑权限。私有probe.py以独立CookieJar登录本机总管理员和合成员工，验证27项HTTP，finally只退出自己的会话；没有保存密码或nonce到公开报告。
+
+浏览器实际检查网格／列表切换、条件保持、文件夹搜索／展开、右键新建／重命名／删除取消、原生Logo选图弹窗的品牌查询及详情栏，不保存品牌或业务附件字段。cleanup按精确前缀／ID／空目录核对，只清理3图、6目录和1员工；原7表／身份索引／文件索引摘要一致。查看qa/media-manager-v012/。旧0.1.0／0.1.1验证是历史，不能重跑旧页面断言或旧初始化来通过新布局验收；本轮无生产操作。
+
+0.5.12 最终核对：普通页面仅加载优惠样式，购物车／结账及包含原生对应区块的页面才加载wp-data与区块优惠集成。七店首页均200且不加载结账集成；最终PHP／JS／Python语法与diff检查通过。原后台账号usermeta与启用前SQL逐项比较，仅管理员正常登录更新wc_last_active，原资料／权限／会话／持久购物车保留。见qa/promotions-v0512/final.json、health.json及configuration.json。

@@ -1,0 +1,40 @@
+{
+  "passed": 7,
+  "checks": [
+    {
+      "host": "www.main.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    },
+    {
+      "host": "www.branda.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    },
+    {
+      "host": "www.brandb.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    },
+    {
+      "host": "www.brandc.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    },
+    {
+      "host": "www.brande.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    },
+    {
+      "host": "www.brandf.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    },
+    {
+      "host": "www.brandg.local",
+      "status": 200,
+      "avoids_checkout_integration": true
+    }
+  ]
+}

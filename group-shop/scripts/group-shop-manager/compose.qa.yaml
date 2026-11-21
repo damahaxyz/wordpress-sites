@@ -40,9 +40,16 @@ services:
       - qa_wordpress:/var/www/html
       - ./plugin/muti-storefront-plugin:/var/www/html/wp-content/plugins/muti-storefront-plugin:ro
       - ./plugin/product-addon-plugin:/var/www/html/wp-content/plugins/product-addon-plugin:ro
+      - ./plugin/media-manager-plugin:/var/www/html/wp-content/plugins/media-manager-plugin:ro
       - ./theme/trovesia:/var/www/html/wp-content/themes/trovesia:ro
       - ./tests/group-shop-manager/qa-mail-guard.php:/var/www/html/wp-content/mu-plugins/qa-mail-guard.php:ro
       - ./tests/group-shop-manager:/gsm-tests:ro
+      - type: bind
+        source: ./security/gsm-media-auth.php
+        target: /opt/gsm-media-auth.php
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       db:
         condition: service_healthy
@@ -64,6 +71,7 @@ services:
       - qa_wordpress:/var/www/html:ro
       - ./plugin/muti-storefront-plugin:/var/www/html/wp-content/plugins/muti-storefront-plugin:ro
       - ./plugin/product-addon-plugin:/var/www/html/wp-content/plugins/product-addon-plugin:ro
+      - ./plugin/media-manager-plugin:/var/www/html/wp-content/plugins/media-manager-plugin:ro
       - ./theme/trovesia:/var/www/html/wp-content/themes/trovesia:ro
       - ./scripts/group-shop-manager/nginx.qa.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:

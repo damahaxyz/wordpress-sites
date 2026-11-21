@@ -1,0 +1,25 @@
+{
+  "passed": 16,
+  "checks": [
+    "Nested folder inherits owner public",
+    "Nested folder inherits owner a",
+    "Nested folder inherits owner b",
+    "Brand root filter includes nested attachment public",
+    "Brand and folder intersection public",
+    "Brand root filter includes nested attachment a",
+    "Brand and folder intersection a",
+    "Brand root filter includes nested attachment b",
+    "Brand and folder intersection b",
+    "A scope cannot be broadened by public child folder",
+    "Public scope cannot be broadened by A child folder",
+    "Non-root scope is rejected",
+    "All scope includes all synthetic media",
+    "Brand administrator retains global media read",
+    "Tree edit flags preserve brand and public restrictions",
+    "Tree grants no global settings"
+  ],
+  "cleaned_attachments": 3,
+  "cleaned_folders": 6,
+  "cleaned_users": 1,
+  "original_seven_tables_identity_index_and_file_index_preserved": true
+}

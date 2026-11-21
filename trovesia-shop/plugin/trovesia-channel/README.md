@@ -41,7 +41,8 @@ First-party channel links and WooCommerce order attribution for Trovesia.
   and historical visit/order statistics intact.
 - Short `https://trovesia.com/s/{token}/` links with six alphanumeric characters
   and database-enforced uniqueness that record a visit, set first-party attribution,
-  and redirect to a clean canonical destination.
+  and forward query parameters to the configured landing page. Existing landing
+  parameters take precedence when names overlap.
 - HPOS-compatible order metadata plus a reporting projection that follows
   order status changes and refunds.
 - Order-list channel column and an audited manual assignment control.

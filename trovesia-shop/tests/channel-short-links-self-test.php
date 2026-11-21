@@ -48,11 +48,16 @@ try {
     $campaign_id = (int) $wpdb->insert_id;
     $assert($campaign_id > 0, 'Disposable six-character link created');
 
-    $root_response = $request($url, false);
-    $assert(wp_remote_retrieve_response_code($root_response) === 301 && wp_remote_retrieve_header($root_response, 'location') === 'https://www.trovesia.com/s/' . $token . '/', 'Root domain forwards intact to canonical tracking host');
+    $query = 'utm_source=a&utm_content=summer%20%26%20winter&tag=one&tag=two&empty=';
+    $root_response = $request($url . '?' . $query, false);
+    $assert(wp_remote_retrieve_response_code($root_response) === 301 && wp_remote_retrieve_header($root_response, 'location') === 'https://www.trovesia.com/s/' . $token . '/?' . $query, 'Root domain forwards path and query intact to canonical tracking host');
 
-    $response = $request('http://nginx/s/' . $token . '/');
-    $assert(wp_remote_retrieve_response_code($response) === 302 && wp_remote_retrieve_header($response, 'location') === wc_get_page_permalink('shop'), 'Six-character route redirects to selected destination');
+    $tracking_url = 'http://nginx/s/' . $token . '/';
+    $shop_url = wc_get_page_permalink('shop');
+    $response = $request($tracking_url);
+    $assert(wp_remote_retrieve_response_code($response) === 302 && wp_remote_retrieve_header($response, 'location') === $shop_url, 'Six-character route redirects to selected destination with no query');
+    $response = $request($tracking_url . '?' . $query);
+    $assert(wp_remote_retrieve_response_code($response) === 302 && wp_remote_retrieve_header($response, 'location') === $shop_url . '?' . $query, 'Redirect preserves encoding, repeated keys and empty values');
     $assert(wp_remote_retrieve_header($response, 'x-trovesia-cache') === 'BYPASS', 'Tracking route bypasses page cache');
     $assert(str_contains(wp_remote_retrieve_header($response, 'cache-control'), 'no-store'), 'Tracking response forbids caching');
     $cookies = wp_remote_retrieve_cookies($response);
@@ -66,9 +71,26 @@ try {
     $_COOKIE['trovesia_channel_visit'] = $visit_cookie->value;
     $visit = Attribution::current_visit();
     $assert($visit !== null && (int) $visit->channel_id === $channel_id && (int) $visit->campaign_id === $campaign_id, 'Visit belongs to the correct channel and link');
+    $assert($visit->landing_url === $shop_url, 'Visit stores the configured landing URL');
     $order = new WC_Order();
     Order_Attribution::instance()->capture($order);
     $assert((int) $order->get_meta(Order_Attribution::CHANNEL_META) === $channel_id && (int) $order->get_meta(Order_Attribution::CAMPAIGN_META) === $campaign_id && $order->get_id() === 0, 'Unsaved order receives correct attribution without creating an order');
+
+    $response = $request($tracking_url . '?trovesia_channel_token=000000&utm_source=a');
+    $assert(wp_remote_retrieve_header($response, 'location') === $shop_url . '?trovesia_channel_token=000000&utm_source=a', 'A query parameter cannot replace the short-link token');
+
+    $forward = new ReflectionMethod(Attribution::class, 'forward_query_string');
+    $original_query = $_SERVER['QUERY_STRING'] ?? null;
+    try {
+        $_SERVER['QUERY_STRING'] = 'p=99&utm_source=a';
+        $assert($forward->invoke(Attribution::instance(), home_url('/?p=1#details')) === home_url('/?p=1&utm_source=a#details'), 'Existing landing parameters and fragment take precedence');
+    } finally {
+        if ($original_query === null) {
+            unset($_SERVER['QUERY_STRING']);
+        } else {
+            $_SERVER['QUERY_STRING'] = $original_query;
+        }
+    }
 
     $wpdb->update(Database::table('campaigns'), ['status' => 'paused'], ['id' => $campaign_id]);
     $response = $request('http://nginx/s/' . $token . '/');

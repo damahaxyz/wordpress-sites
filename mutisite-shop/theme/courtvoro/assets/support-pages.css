@@ -1,0 +1,173 @@
+.hv-support {
+	max-width: 1120px;
+	margin-inline: auto;
+}
+
+.hv-support-heading {
+	margin-bottom: clamp(18px, 3vw, 32px);
+	padding: clamp(22px, 4vw, 48px);
+	border: 1px solid var(--hv-line);
+	border-top: 4px solid var(--hv-orange);
+	border-radius: var(--hv-radius);
+	background: #f3ede7;
+}
+
+.hv-support-heading p {
+	margin-bottom: 0.4rem;
+	color: var(--hv-rust);
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.hv-support-heading h1 {
+	margin: 0;
+	font-size: clamp(1.85rem, 4.6vw, 3.5rem);
+	font-weight: 760;
+	letter-spacing: -0.045em;
+}
+
+.hv-support-layout {
+	display: grid;
+	gap: 16px;
+}
+
+.hv-support-toc {
+	align-self: start;
+	min-width: 0;
+	border: 1px solid var(--hv-line);
+	border-radius: var(--hv-radius);
+	background: var(--hv-white);
+}
+
+.hv-support-toc summary {
+	padding: 12px 16px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.hv-support-toc ul {
+	margin: 0;
+	padding: 0 8px 8px;
+	list-style: none;
+}
+
+.hv-support-toc a {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 6px 10px;
+	border-radius: 7px;
+	color: var(--hv-ink);
+	font-size: 0.91rem;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.hv-support-toc a:hover {
+	background: var(--hv-paper);
+	color: var(--hv-rust);
+	text-decoration: underline;
+}
+
+.hv-support-content {
+	min-width: 0;
+	padding: clamp(18px, 3.8vw, 44px);
+	border: 1px solid var(--hv-line);
+	border-radius: var(--hv-radius);
+	background: var(--hv-white);
+	color: #413a35;
+	font-size: 1rem;
+	line-height: 1.72;
+}
+
+.hv-support-content > :where(p, ul, ol, h2, h3, blockquote) {
+	max-width: 68ch;
+}
+
+.hv-support-content > :first-child {
+	margin-top: 0;
+}
+
+.hv-support-content :is(h2, h3) {
+	color: var(--hv-ink);
+	scroll-margin-top: 36px;
+}
+
+.hv-support-content h2 {
+	margin: 1.6rem 0 0.65rem;
+	padding-top: 1.05rem;
+	border-top: 1px solid var(--hv-line);
+	font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	line-height: 1.28;
+}
+
+.hv-support-content h2:first-child {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.hv-support-content h2:target {
+	color: var(--hv-rust);
+}
+
+.hv-support-content :where(ol, ul) {
+	padding-inline-start: 1.45rem;
+}
+
+.hv-support-content li + li {
+	margin-top: 0.42rem;
+}
+
+.hv-support-content li::marker {
+	color: var(--hv-rust);
+	font-weight: 750;
+}
+
+.hv-support-content :where(strong, b) {
+	color: var(--hv-ink);
+}
+
+.hv-support-content a[href^="mailto:"] {
+	font-weight: 700;
+}
+
+.hv-support--returns-refunds .hv-support-content > p:first-child {
+	padding: 16px 18px;
+	border-inline-start: 3px solid var(--hv-orange);
+	border-radius: 0 8px 8px 0;
+	background: #fbf1ec;
+}
+
+.hv-support-content #return-process + ol {
+	padding-inline-start: 1.7rem;
+}
+
+.hv-support-content #return-process + ol > li {
+	margin-bottom: 10px;
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: var(--hv-paper);
+}
+
+.hv-support-content #return-process + ol > li > :last-child {
+	margin-bottom: 0;
+}
+
+@media (min-width: 800px) {
+	.hv-support-layout--with-toc {
+		grid-template-columns: minmax(190px, 228px) minmax(0, 1fr);
+		gap: clamp(20px, 3vw, 32px);
+	}
+
+	.hv-support-toc {
+		position: sticky;
+		top: 24px;
+	}
+
+	.admin-bar .hv-support-toc {
+		top: 56px;
+	}
+}

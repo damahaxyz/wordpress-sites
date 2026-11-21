@@ -1,0 +1,13 @@
+{
+  "passed": 8,
+  "checks": [
+    "Synthetic page has actual A ownership",
+    "Cross-brand backend srcset uses owner domain",
+    "Attachment canonical URL follows owner",
+    "Content strips foreign image/link/srcset/style and retains own/external media",
+    "Backup metadata change immediately refreshes exact file index",
+    "Traversal paths cannot become file index keys",
+    "Referenced product/page image cannot be permanently deleted",
+    "Direct thumbnail metadata cannot cross brand boundary"
+  ]
+}

@@ -76,7 +76,7 @@ final class BrandScope {
         add_filter('post_link',[self::class,'permalink'],20,2);
         add_action('parse_request',[self::class,'route'],5);
         add_action('template_redirect',static function (): void {
-            if (is_singular()) { $id=get_queried_object_id(); $brand=(int)get_post_meta($id,'_gsm_brand_id',true); if ($brand!==Brands::id()||get_post_meta($id,'_gsm_kind',true)==='base') { global $wp_query; $wp_query->set_404(); status_header(404); } }
+            if (is_singular()) { $id=get_queried_object_id();if(get_post_type($id)==='attachment'&&class_exists('GroupShop\\MediaManager\\MediaLibrary')&&\GroupShop\MediaManager\MediaLibrary::usable($id,Brands::id())){return;} $brand=(int)get_post_meta($id,'_gsm_brand_id',true); if ($brand!==Brands::id()||get_post_meta($id,'_gsm_kind',true)==='base') { global $wp_query; $wp_query->set_404(); status_header(404); } }
         },0);
         add_filter('woocommerce_add_to_cart_validation',static function ($ok,$id) { if (!self::product_here((int)$id)) { wc_add_notice('此商品不属于当前品牌。','error'); return false; } return $ok; },20,2);
         add_action('woocommerce_store_api_validate_add_to_cart',static function ($product): void { if (!self::product_here($product->get_id())) { throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('gsm_brand_product','此商品不属于当前品牌。',403); } });
