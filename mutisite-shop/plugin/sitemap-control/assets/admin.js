@@ -53,4 +53,31 @@
   search.addEventListener('keydown', event => { if (event.key === 'Enter') {event.preventDefault(); runSearch();} });
   field.addEventListener('input', render);
   render();
+  const featured = document.getElementById('sc-featured-urls');
+  const featuredInput = document.getElementById('sc-featured-input');
+  const featuredList = document.getElementById('sc-featured-list');
+  const featuredStatus = document.getElementById('sc-featured-status');
+  if (featured && featuredInput && featuredList) {
+    const lines = () => [...new Set(featured.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
+    function renderFeatured() {
+      featuredList.replaceChildren();
+      lines().forEach(url => {
+        const li = document.createElement('li');
+        const label = document.createElement('span'); label.textContent = url;
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button-link-delete'; remove.textContent = sitemapControl.removeUrl;
+        remove.setAttribute('aria-label', `${sitemapControl.removeUrl}: ${url}`);
+        remove.addEventListener('click', () => { featured.value = lines().filter(x => x !== url).join('\n'); renderFeatured(); featured.focus(); });
+        li.append(label, remove); featuredList.append(li);
+      });
+    }
+    function addFeatured() {
+      const url = featuredInput.value.trim();
+      if (!url) { featuredInput.focus(); return; }
+      featured.value = [...new Set([...lines(), url])].join('\n'); featuredInput.value = ''; renderFeatured(); featuredStatus.textContent = sitemapControl.urlAdded; featuredInput.focus();
+    }
+    document.getElementById('sc-featured-add').addEventListener('click', addFeatured);
+    featuredInput.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); addFeatured(); } });
+    featured.addEventListener('input', renderFeatured);
+    renderFeatured();
+  }
 })();

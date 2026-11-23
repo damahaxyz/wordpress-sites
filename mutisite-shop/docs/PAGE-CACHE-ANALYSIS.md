@@ -78,7 +78,7 @@ flowchart LR
 | 商品更新是否重载 worker | 是 | 否，已实测 worker PID 不变 |
 | 店铺隔离 | key 有 Host，共用失效版本 | 独立店铺版本，支持域名映射及子目录 |
 | 首页 / Shop / 分类 | 按匿名请求规则缓存 | 明确支持，商品变化让当前店全部页面失效 |
-| Cookie | 已知会话 Cookie 绕过 | 默认任何 Cookie 均绕过 |
+| Cookie | 已知会话 Cookie 绕过 | 已知私有状态 Cookie 绕过，其他合法 Cookie 默认允许；各店可补充规则 |
 | 私有 WC URL | 固定英文前缀 | 固定前缀 + 自动读取 WooCommerce 当前页面 URL + PHP 语义判断 |
 | 缓存准入 | Nginx 请求条件与原响应头 | 再要求 PHP 明确允许、店铺版本匹配、200、HTML |
 | 过期商品价格 | 可能使用 stale | 不启用错误/更新期间的 stale 返回 |
@@ -100,11 +100,13 @@ njs 方案的代价是请求中读取小状态文件，而不进入 PHP；本实
 
 ## 适用范围和实际状态
 
-缓存对象是匿名公开 HTML，包括首页。站点 Coming soon 未关闭时，功能不会把该店页面写入缓存。登录、Cookie、query string、账户/购物车/结账/API、密码保护、404 等保持动态。自定义地区/会员/一次性 nonce 内容须通过额外排除规则处理。
+缓存对象是匿名公开 HTML，包括首页。站点 Coming soon 未关闭时，功能不会把该店页面写入缓存。登录、会话或未知 Cookie、query string、账户/购物车/结账/API、密码保护、404 等保持动态。1.0.1 精确放行 WooCommerce 的 `sbjs_current`、`sbjs_current_add`、`sbjs_first`、`sbjs_first_add`、`sbjs_migrations`、`sbjs_session`、`sbjs_udata`；Nginx 请求准入和 njs 路由共用判断，PHP 独立校验一致规则。Cookie 原样保留，来源追踪继续工作。自定义地区/会员/一次性 nonce 内容须通过额外排除规则处理。
 
 缓存不是 Redis 对象缓存，也不是 CDN 缓存。外层 Nginx 保持仅做 HTTPS 代理，勿再叠加未协调清理的 `proxy_cache`；Cloudflare 不应另外强制缓存整站 HTML，否则源站 purge 无法清掉边缘副本。静态图片、CSS、JS 的缓存可继续保留。
 
 本地验证后，已于 2026-11-07（Asia/Taipei）部署并网络启用正式 A / B / C 的插件及容器 Nginx 配置。正式全局缓存开关为 1；三店 Coming soon 状态保留，公开 HTML 暂不写入缓存。部署及上线记录见 [DEPLOYMENT.md](../DEPLOYMENT.md)。
+
+2026-11-22 更新：正式网络插件已升级至 1.0.1，精确放行 7 个 WooCommerce 来源追踪 Cookie。A 店已开放、B/C 保持 Coming soon；本地 80 项与正式 19 项 HTTP 检查通过。后续排查见 [Cookie 排查说明](PAGE-CACHE-COOKIE-AUDIT.md)。
 
 ## 官方依据
 
@@ -112,3 +114,5 @@ njs 方案的代价是请求中读取小状态文件，而不进入 PHP；本实
 - [Nginx njs 安装与动态模块加载](https://nginx.org/en/docs/njs/install.html)
 - [ngx_http_js_module：js_import / js_set / js_var](https://nginx.org/en/docs/http/ngx_http_js_module.html)
 - [njs File System API](https://nginx.org/en/docs/njs/reference.html#fs)
+
+2026-11-23 更新：1.1.0 已正式采用私有状态绕过名单，规则由 PHP 编译到每店 state v2，njs 查缓存前使用同一份规则。内置及自定义私有项优先于 GA/统计 Cookie；详见 [官方 Cookie 参考](../plugin/page-cache-plugin/docs/COOKIE-REFERENCE.md)。

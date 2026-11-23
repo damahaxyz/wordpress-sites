@@ -12,9 +12,15 @@ final class Plugin {
         add_filter('wp_sitemaps_taxonomies', [self::class, 'taxonomies'], 20);
         add_filter('wp_sitemaps_add_provider', [self::class, 'provider'], 20, 2);
         add_filter('wp_robots', [self::class, 'robots'], 20);
+        add_action('wp_sitemaps_init', [self::class, 'register_featured']);
         add_action('update_option_' . Settings::OPTION, [self::class, 'changed'], 10, 2);
         add_action('add_option_' . Settings::OPTION, [self::class, 'added'], 10, 2);
         add_action('delete_option_' . Settings::OPTION, [self::class, 'deleted']);
+    }
+
+    public static function register_featured($server): void {
+        require_once __DIR__ . '/class-featured-provider.php';
+        $server->registry->add_provider('scfeatured', new Featured_Provider());
     }
 
     public static function posts_query(array $args, string $post_type): array {

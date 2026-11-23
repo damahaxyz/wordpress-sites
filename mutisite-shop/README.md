@@ -166,6 +166,10 @@ docker compose logs --tail=100
 - [WordPress Nginx Multisite 重写规则](https://developer.wordpress.org/advanced-administration/server/web-server/nginx/)
 - [WooCommerce 多站点安装](https://woocommerce.com/document/installing-uninstalling-woocommerce/)
 
+## 原生 Sitemap 控制
+
+[Sitemap Control](plugin/sitemap-control/README.md) 支持自动排除 WooCommerce 交易页、手动内容排除、内容类型/分类/作者地图开关及可选 noindex。后台入口为各店「设置 → Sitemap Control」，支持单店或网络启用，各店配置独立。2026-11-22 已仅在 A 店正式更新至 1.1.0，B/C 不启用；旧 Store Policy Visibility 已移除。1.1.0 支持手动精选 URL 白名单及独立子地图，已加入页脚 Audience 5 条、Edition 11 条筛选链接，保留原有排除及作者地图关闭设置。发布及回退记录见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
 ## 媒体文件夹插件
 
 交给 AI 或脚本的商品上传、媒体管理及定制接口说明见 [商品与媒体 API 交接手册](docs/PRODUCT-MEDIA-API-GUIDE.md)。
@@ -186,7 +190,7 @@ A 店文件夹 ID 为 `77`（ATLANTIC）和 `78`（Boston Celtics）。目录与
 
 新增 `plugin/page-cache-plugin/`，支持首页、Shop、分类、商品及普通公开页面的 Nginx FastCGI 缓存。
 采用官方 njs 动态读取店铺版本，商品/库存更新自动使当前店整站页面缓存失效，不需要监听进程或 reload Nginx。
-本地已网络安装并验证，默认 `PAGE_CACHE_ENABLED=0`；正式 A / B / C 已网络启用且全局开关为 1。三店仍为 Coming soon，公开 HTML 暂不写入缓存。正式环境部署及上线记录见
+本地已网络安装并验证，默认 `PAGE_CACHE_ENABLED=0`；正式 A / B / C 已网络启用且全局开关为 1。A 店已开放，B/C 保持 Coming soon。2026-11-23 更新至 1.1.0，采用已知私有状态绕过、其余合法 Cookie 默认允许的策略，GA 无需逐项放行；后台可按店铺添加个性化 Cookie 名称/前缀。[官方规则参考](plugin/page-cache-plugin/docs/COOKIE-REFERENCE.md)。[Cookie 排查方法](docs/PAGE-CACHE-COOKIE-AUDIT.md)。正式环境部署及上线记录见
 [DEPLOYMENT.md](DEPLOYMENT.md#page-cache独立插件与-nginx-njs-部署)，设计与原 Tikool 用法见
 [页面缓存分析](docs/PAGE-CACHE-ANALYSIS.md)，日常管理及排除规则见
 [插件说明](plugin/page-cache-plugin/README.md)。

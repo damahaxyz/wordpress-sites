@@ -29,9 +29,9 @@ final class Admin {
 
     public static function assets(string $hook): void {
         if ($hook !== 'settings_page_sitemap-control') { return; }
-        wp_enqueue_style('sitemap-control-admin', plugins_url('assets/admin.css', SITEMAP_CONTROL_FILE), [], '1.0.0');
-        wp_enqueue_script('sitemap-control-admin', plugins_url('assets/admin.js', SITEMAP_CONTROL_FILE), [], '1.0.0', true);
-        wp_localize_script('sitemap-control-admin', 'sitemapControl', ['url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('sitemap_control_search'), 'add' => __('Exclude', 'sitemap-control'), 'remove' => __('Remove exclusion', 'sitemap-control'), 'empty' => __('No published content found.', 'sitemap-control'), 'error' => __('Search failed. Please try again.', 'sitemap-control'), 'searching' => __('Searching…', 'sitemap-control'), 'idLabel' => __('Content ID', 'sitemap-control')]);
+        wp_enqueue_style('sitemap-control-admin', plugins_url('assets/admin.css', SITEMAP_CONTROL_FILE), [], '1.1.0');
+        wp_enqueue_script('sitemap-control-admin', plugins_url('assets/admin.js', SITEMAP_CONTROL_FILE), [], '1.1.0', true);
+        wp_localize_script('sitemap-control-admin', 'sitemapControl', ['url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('sitemap_control_search'), 'add' => __('Exclude', 'sitemap-control'), 'remove' => __('Remove exclusion', 'sitemap-control'), 'empty' => __('No published content found.', 'sitemap-control'), 'error' => __('Search failed. Please try again.', 'sitemap-control'), 'searching' => __('Searching…', 'sitemap-control'), 'idLabel' => __('Content ID', 'sitemap-control'), 'removeUrl' => __('Remove URL', 'sitemap-control'), 'urlAdded' => __('URL added to the list. Save Changes to publish the whitelist.', 'sitemap-control')]);
     }
 
     public static function search(): void {
@@ -59,18 +59,18 @@ final class Admin {
         if (!current_user_can('manage_options')) { wp_die(esc_html__('You cannot manage these settings.', 'sitemap-control')); }
         $settings = Settings::get();
         $automatic = $settings['enabled'] && $settings['auto_woocommerce'] ? Settings::automatic_pages() : [];
-        $enabled = wp_sitemaps_get_server()->sitemaps_enabled();
+        $server = wp_sitemaps_get_server();
+        $enabled = $server->sitemaps_enabled();
         ?>
         <div class="wrap sc-wrap">
             <h1><?php esc_html_e('Sitemap Control', 'sitemap-control'); ?></h1>
             <p><?php esc_html_e('Control the native WordPress sitemap for this site. Each site keeps its own settings, including when the plugin is network activated.', 'sitemap-control'); ?></p>
-            <?php settings_errors(); ?>
             <section class="sc-card" aria-labelledby="sc-status-title">
                 <h2 id="sc-status-title"><?php esc_html_e('Current site status', 'sitemap-control'); ?></h2>
                 <dl class="sc-status">
                     <dt><?php esc_html_e('Site', 'sitemap-control'); ?></dt><dd><?php echo esc_html(home_url('/')); ?></dd>
                     <dt><?php esc_html_e('Search engine visibility', 'sitemap-control'); ?></dt><dd><?php echo get_option('blog_public') ? esc_html__('Public', 'sitemap-control') : esc_html__('Discouraged — review Settings → Reading', 'sitemap-control'); ?></dd>
-                    <dt><?php esc_html_e('Native sitemap', 'sitemap-control'); ?></dt><dd><?php echo $enabled ? esc_html__('Enabled', 'sitemap-control') : esc_html__('Disabled by the site configuration or another plugin', 'sitemap-control'); ?> · <a href="<?php echo esc_url(home_url('/wp-sitemap.xml')); ?>"><?php esc_html_e('Open sitemap index', 'sitemap-control'); ?></a></dd>
+                    <dt><?php esc_html_e('Native sitemap', 'sitemap-control'); ?></dt><dd><?php echo $enabled ? esc_html__('Enabled', 'sitemap-control') : esc_html__('Disabled by the site configuration or another plugin', 'sitemap-control'); ?> · <a href="<?php echo esc_url($server->index->get_index_url()); ?>"><?php esc_html_e('Open sitemap index', 'sitemap-control'); ?></a></dd>
                     <dt><?php esc_html_e('Exclusion rules', 'sitemap-control'); ?></dt><dd><?php echo $settings['enabled'] ? esc_html__('Active', 'sitemap-control') : esc_html__('Paused — WordPress defaults apply', 'sitemap-control'); ?></dd>
                 </dl>
                 <p class="description"><?php esc_html_e('This plugin controls native WordPress sitemaps. Yoast, Rank Math and other sitemap generators need their own integration. Search engine visibility and robots.txt are managed by WordPress.', 'sitemap-control'); ?></p>
@@ -89,6 +89,22 @@ final class Admin {
                         <?php endforeach; ?>
                     </ul>
                     <?php else : ?><p><?php esc_html_e('No automatic page exclusions are active.', 'sitemap-control'); ?></p><?php endif; ?>
+                </section>
+                <section class="sc-card" aria-labelledby="sc-featured-title">
+                    <h2 id="sc-featured-title"><?php esc_html_e('Featured URL whitelist', 'sitemap-control'); ?></h2>
+                    <p><?php esc_html_e('Select the public URLs you want in an additional sitemap, including curated filter pages. Only URLs on this site are accepted.', 'sitemap-control'); ?></p>
+                    <label for="sc-featured-input"><?php esc_html_e('Add a featured URL', 'sitemap-control'); ?></label>
+                    <div class="sc-search-row sc-url-row"><input id="sc-featured-input" type="text" inputmode="url" autocomplete="off" placeholder="<?php echo esc_attr(home_url('/')); ?>"><button id="sc-featured-add" type="button" class="button"><?php esc_html_e('Add URL', 'sitemap-control'); ?></button></div>
+                    <p id="sc-featured-status" role="status" aria-live="polite"></p>
+                    <label for="sc-featured-urls"><?php esc_html_e('Featured URLs — one per line', 'sitemap-control'); ?></label>
+                    <p id="sc-featured-help" class="description"><?php esc_html_e('Paste full URLs or site-relative paths. Edit or delete lines to change the list. Saving removes anchors, normalizes query parameters and merges duplicates; off-site, sensitive and excluded utility URLs are skipped.', 'sitemap-control'); ?></p>
+                    <textarea id="sc-featured-urls" name="<?php echo esc_attr(Settings::OPTION); ?>[featured_urls]" rows="6" aria-describedby="sc-featured-help" spellcheck="false"><?php echo esc_textarea(implode("\n", $settings['featured_urls'])); ?></textarea>
+                    <ul id="sc-featured-list" class="sc-content-list"></ul>
+                    <p><?php printf(esc_html__('%d valid URLs currently saved.', 'sitemap-control'), count($settings['featured_urls'])); ?>
+                    <?php if ($settings['enabled'] && $settings['featured_urls']) : ?>
+                        <a href="<?php echo esc_url(get_sitemap_url('scfeatured')); ?>"><?php esc_html_e('Open featured URL sitemap', 'sitemap-control'); ?></a>
+                    <?php endif; ?></p>
+                    <p class="description"><?php esc_html_e('Add canonical pages that return 200 and are intended for indexing. Listing a URL does not change its title, canonical tag or noindex setting. Existing content and utility-page exclusions take priority.', 'sitemap-control'); ?></p>
                 </section>
                 <section class="sc-card" aria-labelledby="sc-manual-title">
                     <h2 id="sc-manual-title"><?php esc_html_e('Manual content exclusions', 'sitemap-control'); ?></h2>

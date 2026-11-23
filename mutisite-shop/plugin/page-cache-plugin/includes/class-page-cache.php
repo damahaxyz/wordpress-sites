@@ -36,6 +36,7 @@ final class Page_Cache {
         }
         add_action('updated_option', [$this, 'option_changed'], 100, 3);
         add_action('added_option', function ($key, $value) { $this->option_changed($key, null, $value); }, 100, 2);
+        add_action('deleted_option', function ($key) { if ($key === Cookie_Policy::OPTION) { $this->publish('Cookie bypass rules reset'); } }, 100);
         foreach (['wp_initialize_site', 'upgrader_process_complete'] as $hook) {
             add_action($hook, function () { $this->network_pending = true; }, 200);
         }
@@ -103,13 +104,18 @@ final class Page_Cache {
             $site_id = get_current_blog_id(); $site = is_multisite() ? get_site($site_id) : null;
             $enabled = $force_enabled ?? (bool) get_option('pcp_site_enabled', true);
             if ($site && ($site->deleted || $site->archived || $site->spam)) { $enabled = false; }
-            $state = $this->route() + ['version' => 1, 'site_id' => $site_id, 'generation' => bin2hex(random_bytes(16)), 'enabled' => $enabled, 'private_paths' => $this->private_paths(), 'requested_at' => time(), 'reason' => sanitize_text_field($reason)];
+            $state = $this->route() + ['version' => 2, 'site_id' => $site_id, 'generation' => bin2hex(random_bytes(16)), 'enabled' => $enabled, 'private_paths' => $this->private_paths(), 'cookie_rules' => Cookie_Policy::rules(), 'requested_at' => time(), 'reason' => sanitize_text_field($reason)];
             $this->write_state($state);
             update_option('pcp_last_request', $state, false);
             delete_option('pcp_last_error');
             do_action('pcp_cache_purge_requested', $site_id, $state['generation'], $reason);
             return true;
         } catch (\Throwable $error) {
+            // Invalid new policy must not leave an older, more permissive state serving HITs.
+            if (isset($site_id)) {
+                $path = self::state_dir() . '/site-' . (int)$site_id . '.json';
+                if (is_file($path)) { @unlink($path); }
+            }
             update_option('pcp_last_error', $error->getMessage(), false);
             return new \WP_Error('pcp_publish_failed', $error->getMessage());
         }
@@ -167,8 +173,8 @@ final class Page_Cache {
     }
     public function ensure_state(): void {
         $last = get_option('pcp_last_request');
-        try { $route = $this->route(); } catch (\Throwable $e) { return; }
-        if (!is_array($last) || ($last['host'] ?? '') !== $route['host'] || ($last['path'] ?? '') !== $route['path'] || !is_file(self::state_dir() . '/site-' . get_current_blog_id() . '.json')) { $this->publish('Synchronized site route'); }
+        try { $route = $this->route(); $rules = Cookie_Policy::rules(); } catch (\Throwable $e) { return; }
+        if (!is_array($last) || ($last['version'] ?? 0) !== 2 || ($last['cookie_rules'] ?? null) !== $rules || ($last['host'] ?? '') !== $route['host'] || ($last['path'] ?? '') !== $route['path'] || !is_file(self::state_dir() . '/site-' . get_current_blog_id() . '.json')) { $this->publish('Synchronized site route / cookie policy'); }
     }
     public function schedule(string $reason): void { if (!$this->flushing && !$this->deactivating && get_option('pcp_site_enabled', true)) { $this->pending[get_current_blog_id()][$reason] = true; } }
     public function flush(): void {
@@ -186,13 +192,19 @@ final class Page_Cache {
     public function post_deleted(int $id): void { $post = get_post($id); if ($post) { $this->post_changed($id, $post, true); } }
     public function term_changed(int $id, int $tt_id, string $taxonomy): void { if (is_taxonomy_viewable($taxonomy)) { $this->schedule('Changed ' . $taxonomy); } }
     public function option_changed(string $key, $old, $value): void {
+        if ($key === Cookie_Policy::OPTION) { $this->publish('Cookie bypass rules changed'); return; }
         $tracked = ['home', 'siteurl', 'blogname', 'blogdescription', 'blog_public', 'permalink_structure', 'WPLANG', 'date_format', 'time_format', 'timezone_string', 'page_on_front', 'page_for_posts', 'show_on_front', 'sidebars_widgets', 'template', 'stylesheet', 'woocommerce_shop_page_id', 'woocommerce_cart_page_id', 'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id', 'woocommerce_currency', 'woocommerce_currency_pos', 'woocommerce_price_num_decimals', 'woocommerce_price_decimal_sep', 'woocommerce_price_thousand_sep', 'woocommerce_calc_taxes', 'woocommerce_prices_include_tax', 'woocommerce_tax_display_shop', 'woocommerce_hide_out_of_stock_items', 'woocommerce_default_customer_address', 'woocommerce_coming_soon', 'woocommerce_store_pages_only', 'sa_aacscwc_auto_apply_coupons'];
         if (in_array($key, $tracked, true) || str_starts_with($key, 'theme_mods_') || str_starts_with($key, 'widget_')) { $this->schedule('Changed option ' . $key); }
     }
 
+    /** Compatibility entry point; the private-cookie list is shared through site state. */
+    public static function has_private_cookies(): bool {
+        return Cookie_Policy::has_private_cookies();
+    }
+
     public function response_policy(): void {
         $method = $_SERVER['REQUEST_METHOD'] ?? '';
-        $allowed = self::globally_enabled() && get_option('pcp_site_enabled', true) && get_option('blog_public', 1) && in_array($method, ['GET', 'HEAD'], true) && !$_GET && !$_COOKIE && empty($_SERVER['HTTP_AUTHORIZATION']);
+        $allowed = self::globally_enabled() && get_option('pcp_site_enabled', true) && get_option('blog_public', 1) && in_array($method, ['GET', 'HEAD'], true) && !$_GET && !self::has_private_cookies() && empty($_SERVER['HTTP_AUTHORIZATION']);
         $allowed = $allowed && !is_user_logged_in() && !is_admin() && !wp_doing_ajax() && !is_preview() && !is_feed() && !is_trackback() && !is_embed() && !is_404() && !is_search();
         $allowed = $allowed && !(defined('REST_REQUEST') && REST_REQUEST) && !(defined('DONOTCACHEPAGE') && DONOTCACHEPAGE) && !(is_singular() && post_password_required());
         if (function_exists('is_woocommerce')) {
@@ -222,6 +234,18 @@ final class Page_Cache {
         foreach ($this->sites($all) as $id) { $this->in_site($id, static fn() => update_option('pcp_site_enabled', $enabled, false)); }
         return $this->purge($all, $enabled ? 'Enabled site cache' : 'Disabled site cache');
     }
+    public function set_cookie_rules($input) {
+        try { $rules = Cookie_Policy::sanitize($input); }
+        catch (\InvalidArgumentException $error) { return new \WP_Error('pcp_cookie_invalid', $error->getMessage()); }
+        $old = get_option(Cookie_Policy::OPTION, null);
+        if ($old === $rules) { return $this->publish('Cookie bypass rules saved'); }
+        if (!update_option(Cookie_Policy::OPTION, $rules, false)) { return new \WP_Error('pcp_cookie_save_failed', 'Cannot save cookie bypass rules.'); }
+        if ($error = get_option('pcp_last_error')) {
+            $old === null ? delete_option(Cookie_Policy::OPTION) : update_option(Cookie_Policy::OPTION, $old, false);
+            return new \WP_Error('pcp_cookie_publish_failed', $error);
+        }
+        return true;
+    }
     public function manage(): void {
         $all = isset($_POST['network']);
         if (!current_user_can($all ? 'manage_network_options' : 'manage_options')) { wp_die('Forbidden', '', ['response' => 403]); }
@@ -246,7 +270,9 @@ final class Page_Cache {
         echo '</tbody></table><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="pcp_manage">';
         if ($all) { echo '<input type="hidden" name="network" value="1">'; }
         wp_nonce_field('pcp_manage');
-        echo '<p><button class="button button-primary" name="task" value="purge">清空' . ($all ? '全网络' : '当前店铺') . '页面缓存</button> <button class="button" name="task" value="enable">启用店铺缓存</button> <button class="button" name="task" value="disable">停用店铺缓存</button></p></form><p>登录、Cookie、查询参数、购物车、结账、账户和 API 不参与缓存。Coming soon、非公开站点和 WooCommerce 地理定位模式也会绕过缓存。旧缓存由 Nginx 按容量和过期策略回收。</p></div>';
+        echo '<p><button class="button button-primary" name="task" value="purge">清空' . ($all ? '全网络' : '当前店铺') . '页面缓存</button> <button class="button" name="task" value="enable">启用店铺缓存</button> <button class="button" name="task" value="disable">停用店铺缓存</button></p></form><p>登录、私有会话、内置或自定义绕过 Cookie、查询参数、购物车、结账、账户和 API 不参与缓存。Coming soon、非公开站点和 WooCommerce 地理定位模式也会绕过缓存。旧缓存由 Nginx 按容量和过期策略回收。</p>';
+        Cookie_Admin::render($all);
+        echo '</div>';
     }
 }
 

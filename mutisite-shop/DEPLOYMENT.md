@@ -304,7 +304,7 @@ add_header X-Page-Cache $pcp_cache_status always;
 add_header X-Page-Cache-Version $pcp_namespace always;
 ```
 
-默认只缓存匿名、无 Cookie / query string / Authorization 的 GET 200 HTML，支持首页、Shop、商品分类、详情和普通公开页面。
+默认只缓存匿名、无 query string / Authorization，且无 Cookie 或仅含指定 7 个 WooCommerce 来源追踪 Cookie 的 GET 200 HTML，支持首页、Shop、商品分类、详情和普通公开页面。
 HEAD 可以读已有 GET 缓存，未命中不写入。购物车、结账、账户、自定义 WooCommerce 私有页面、后台和 API 绕过。
 Coming soon、非公开站点及 WooCommerce 地理定位模式不存储页面。不要忽略 Set-Cookie、Cache-Control 或 Vary 来强行获得 HIT。
 
@@ -560,3 +560,67 @@ Shop 与商品分类页共用 Edition / Audience / Size / Season 筛选，支持
 发布包：`runtime/packages/courtvoro-0.2.32.zip`；SHA-256：`76b00611b2032a4e57f5d225a3d85884669f29d9558c9eb55f7f4ffe6b0014a9`。从 0.2.31 原包叠加 functions.php、footer.php、style.css、inc/footer.php、assets/footer.css、inc/shop-filters.php 和 README.md 构建，保留工作区既有 cart.css 修改而不发布。canonical `runtime/packages/courtvoro.zip` 已同步最终包。
 
 正式备份：`/root/wordpress-sites/mutisite-shop/backups/courtvoro-footer-0.2.32.3W1Ayq/`，含 `courtvoro-0.2.31.tar.gz`、菜单/页面/设置快照、优惠业务快照及发布核验 JSON。发布前旧主题全文件校验及发布后菜单、页面、配置、优惠券和其他店主题一致性检查通过。脚本 `scripts/deploy-courtvoro-footer-0.2.32.sh` 带失败回退。人工回退恢复主题归档，再清主题元数据与 A 店页面缓存，无需回滚订单或整库。
+
+
+## Sitemap Control 1.0.0 / 移除 Store Policy Visibility（2026-11-22，Asia/Taipei）
+
+用户授权删除旧插件并发布后，Sitemap Control 1.0.0 已仅在 A 店启用，不网络启用；B/C 保持原插件、主题和 Coming soon 设置。正式 WordPress 7.1.5 / WooCommerce 11.2.2，CourtVoro 保持 0.2.32。新插件使用默认规则，自动排除当前分配的 Cart、Checkout、My account；手动排除为空，内容类型、分类及作者地图保留，手动 noindex 关闭。
+
+旧 store-policy-visibility 1.0.0 备份后先停用，确认隐私和条款页正常返回，再删除正式 WordPress 插件目录。本地源目录也已移除并保存退休归档。政策正文校验、页面分配、站点可见性、主题、优惠业务与其他店配置均保持原样，A 店 active_plugins 仅发生预期的一出一进变化。
+
+公网验收：页面地图从 13 条变为 10 条，差异恰为 /cart/、/checkout/、/my-account/。索引保持五份子图：页面 10 条、商品 2000 + 1040 条、商品分类 31 条、作者 1 条，均为有效 XML、本站 URL 和 BYPASS。robots.txt 保留 Sitemap 声明，隐私和条款页公开正常。没有正式客户登录、订单或购物车写入。证据见 qa/sitemap-control-1.0.0/production-*。
+
+发布包 runtime/packages/sitemap-control-1.0.0.zip；SHA-256：24d3e771b60a6b76f96657665c0e4bf918743ced29ef208a0eaf24c16820267b。本地通过 39 项核心检查、6 项权限/nonce 检查，以及 XML/noindex、无 WooCommerce 独立进程和多站隔离。发布脚本 scripts/deploy-sitemap-control-1.0.0.sh 包含校验、备份、配置对比和失败回退；辅助入口 scripts/container/sitemap-control-release.php。
+
+正式备份：/root/wordpress-sites/mutisite-shop/backups/sitemap-control-1.0.0.kDpyTU/，含旧插件归档、before.json / after.json、优惠业务快照、政策页响应及 verification.json。回退先恢复旧文件，再按 before.json 恢复 A 店 active_plugins 与原 Sitemap Control 选项，停用/移除新插件并清理 A 店缓存；无需回滚订单或整库。辅助脚本 rollback 模式可恢复 A 店原插件和选项状态。本地旧代码备份为 runtime/packages/store-policy-visibility-1.0.0-retired.tar.gz。
+
+
+## Sitemap Control 1.1.0 / 精选 URL 白名单（2026-11-22，Asia/Taipei）
+
+根据用户“测试没问题后更新线上，并加入 footer Audience / Edition 链接”的授权，A 店正式从 1.0.0 更新为 1.1.0，保持单店启用。WordPress 7.1.5 / WooCommerce 11.2.2 / CourtVoro 0.2.32 均未升级。B/C 的插件、Storefront 主题、Coming soon 及各站原配置保持原样。
+
+从实际公网 footer HTML 提取并与主题 `courtvoro_footer_links()` 输出交叉核对，共 Audience 5 条（Kids、Men、Unisex、Women、Youth）、Edition 11 条；去除锚点并保留筛选参数后，手动添加到 A 店 `featured_urls`。只新增该设置字段，原有配置完整保留，包括发布前已关闭的作者地图。不自动同步后续 footer 变化。
+
+本地验收：39 项原规则 + 39 项精选 URL 功能检查、6 项权限/nonce 检查通过；后台单条添加/批量编辑/删除/清空、1440/390 宽布局、HTTP XML、空图 404、无 WooCommerce、多站隔离通过。临时测试数据及凭证已清理。最终 ZIP 九个文件与本地及线上安装哈希一致。
+
+正式公网验收：索引有效，页面 10 条、商品 2000 + 1040 条、商品分类 31 条、精选 URL 16 条，各地图 BYPASS，作者地图仍关闭。所有精选落地页 HTTP 200 且对应筛选已选中，无 noindex；交易页仍排除，Shop 保留，robots.txt 的 Sitemap 声明正常。白名单只控制 sitemap，未修改标题或 canonical；提交不保证收录。没有正式客户登录、订单、支付、购物车或邮件操作。
+
+精选子地图：https://www.courtvoro.com/wp-sitemap-scfeatured-1.xml 。发布包 `runtime/packages/sitemap-control-1.1.0.zip`，SHA-256 `9e1c59b7432f8ae9ad9f9f992bd5324803cd909352d4a7fe9953d8974c8e1793`。发布脚本 `scripts/deploy-sitemap-control-1.1.0.sh`，辅助 `scripts/container/sitemap-control-featured-release.php`，公网验收 `scripts/verify-sitemap-control-1.1.0.py`。
+
+正式备份 `/root/wordpress-sites/mutisite-shop/backups/sitemap-control-1.1.0.74lC1S/`，含 1.0.0 文件归档、before/after 配置、应用和公网验收结果。失败自动回退；手动回退先恢复归档插件目录，再用原 `sitemap-control-release.php rollback` 恢复 before.json 内 A 店设置并清理 A 店缓存，无需回滚订单或整库。证据 `qa/sitemap-control-1.1.0/production/`。
+
+XSLT 浏览器弃用提示仅涉及人工查看地图的表格渲染；原始 XML 和搜索引擎读取正常。本次保留 WordPress 原生输出，没有通过禁用 XML、屏蔽抓取或安装浏览器扩展处理警告。官方背景：https://developer.chrome.com/docs/web-platform/deprecating-xslt 。
+
+
+## Page Cache 1.0.1 / WooCommerce 来源追踪 Cookie（2026-11-22，Asia/Taipei）
+
+修复匿名访客首页首次 MISS、浏览器写入 Sourcebuster Cookie 后持续 BYPASS 的问题。精确放行 `sbjs_current`、`sbjs_current_add`、`sbjs_first`、`sbjs_first_add`、`sbjs_migrations`、`sbjs_session`、`sbjs_udata`；不使用前缀通配。格式异常、任一未知或私有 Cookie（包含 `_ga`）仍绕过。Cookie 不被剥离，订单归因脚本保留。Nginx `$pcp_skip_cookie` 改为 njs 函数，与路由解析共用判断；PHP 独立校验原始头及解析后的 Cookie。所有端点、查询参数、响应 Set-Cookie / Cache-Control、版本和 HTML 准入规则保持。
+
+本地 54 项运行时检查、51 项 PHP 检查、80 项 FastCGI HTTP 检查通过；fixture 内容/分类/子站已清理，A/B/C 设置和默认全局 OFF 恢复。首次尝试发布因检查脚本错误地把响应头值转为小写而触发保护回退；已修正并验证只规范化头名称，随后重新发布成功。实现代码未因该检查器问题更改。
+
+正式网络插件从 1.0.0 更新至 1.0.1，PHP/njs/Nginx 同步更新，先独立容器 `nginx -t`，再在原绑定文件 inode 上更新配置并平滑 reload。没有重建正式 PHP/DB 容器，没有修改 `.env`、主题、Coming soon、店铺可见性、WooCommerce 页面分配、优惠券或 Sitemap 设置。只更新缓存版本；没有正式订单、支付、登录或购物车写入。
+
+19 项公网检查通过：首页、Shop、商品和分类页的追踪 Cookie 冷请求可缓存、后续不同追踪值 HIT，匿名请求共享同一公开 HTML，归因脚本存在。追踪 Cookie 混入登录、Woo 会话、购物车、币种、`_ga`、未知或近似名称仍 BYPASS；私有端点、XML 和筛选参数保持 BYPASS。B/C Coming soon 页面不 HIT，所有站点设置前后逐项一致。
+
+最终安装 ZIP `runtime/packages/page-cache-plugin-1.0.1.zip`，SHA-256 `3b2c65194a9c6f4f686f948acad55122cb88359a031c5a6684446c9a2adc85f6`。完整修复发布包 `runtime/packages/page-cache-1.0.1-cookie-fix.tar.gz`，SHA-256 `0dabe2baca2157ba372efa880f85f0a015246ea04007f10d242b6d026d92e1bb`。源发布脚本 `scripts/deploy-page-cache-1.0.1.sh` 和只读 HTTP 校验 `scripts/verify-page-cache-1.0.1.py`。
+
+成功发布备份 `/root/wordpress-sites/mutisite-shop/backups/page-cache-1.0.1.CWifha/`，含 host 文件、原运行时归档、before/after 和 HTTP 结果。首次保护回退备份 `page-cache-1.0.1.XQ6kKr/` 保留。回退将 host 文件内容写回原 inode、恢复运行时插件归档，校验并 reload Nginx，再网络清缓存；不需要恢复整库。正式实际执行脚本位于 `/root/wordpress-sites/mutisite-shop/runtime/page-cache-1.0.1.9rPkul/`（以 deploy 日志为准）。本地证据 `qa/page-cache-1.0.1/`。
+
+Cookie 配置审计与后续排查见 `docs/PAGE-CACHE-COOKIE-AUDIT.md`。本次没有添加 Cookie 值日志或诊断响应头。
+
+
+## Page Cache 1.1.0 / 私有状态 Cookie 绕过策略（2026-11-23，Asia/Taipei）
+
+按本次重构请求，将已知 Cookie 放行名单改为私有状态绕过名单：WordPress 登录/认证/密码保护/评论预填/用户设置、WooCommerce 会话/购物车/最近浏览/公告、PHP 会话，以及官方资料已记录的 Polylang/WPML/WCML/Aelia 语言币种状态内置保护。其余合法 Cookie（含 GA、广告、Sourcebuster 和未列出项）默认允许。Cookie 原样传递，不按统计标识建立访客独立缓存。
+
+新增每店「工具 → Page Cache → Cookie 绕过规则」，支持名称或末尾 * 前缀，保存校验、去重、管理员/nonce 控制，不可移除内置项。PHP 编译内置/实际改名/自定义/扩展规则到 state v2，njs 从同一数据读取。保存当前店规则即更换该店版本，无需 reload，其他店不变。v1/损坏状态不服务 HIT；PHP 自动迁移旧状态。非法策略发布失败时撤下可撤下的旧状态并报告错误。
+
+本地 121 项 njs/Node、131 项 PHP、93 项真实 FastCGI HTTP、12 项后台保存/权限检查通过。另验证非法扩展策略失败撤下状态与恢复、真实后台保存截图。临时内容/分类/子站/用户/凭证/规则已清理，店铺原设置与全局 OFF 恢复。本地 Compose 重建后漏连 frontend 网络的问题已恢复，不涉及正式服务。
+
+正式 PHP/njs 同步更新后先发布所有店 v2 状态，再校验并平滑 reload Nginx。没有重建正式 PHP/数据库容器，没有修改环境变量、主题、Coming soon、GA、优惠或 Sitemap 配置。27 项公网检查通过：首页/Shop/商品/分类携带 GA 和未知 Cookie 可 HIT，匿名共享同一公开 HTML，统计/归因脚本保留；15 类私有 Cookie、Cart/Checkout/Account/REST/XML/筛选查询均 BYPASS，B/C Coming soon 不 HIT。前后各店业务选项与激活集合逐项一致。
+
+最终 ZIP `runtime/packages/page-cache-plugin-1.1.0.zip`，SHA-256 `65a24de8e9f8feccb1cd931f12d2e3c3d4efb23ebc7c29e58e77b7cf5c4e4691`；完整发布包 `runtime/packages/page-cache-1.1.0-private-cookie-fix.tar.gz`，SHA-256 `d40c904bff0286a4ec3f63aa1089c769634455482cfbdd8b7c4a594e39886437`。所有 14 个安装包文件及挂载 njs/Nginx 与线上哈希一致。官方 Cookie 清单随 ZIP 分发：`plugin/page-cache-plugin/docs/COOKIE-REFERENCE.md`，区分官方缓存建议与本项目根据用途采取的保守绕过。
+
+正式备份 `/root/wordpress-sites/mutisite-shop/backups/page-cache-1.1.0.Qh3Bpk/`，含旧 host 文件、运行时插件归档、before/after 及 HTTP 验收。执行脚本阶段目录 `/root/wordpress-sites/mutisite-shop/runtime/page-cache-1.1.0.wO0nUn`；源脚本 `scripts/deploy-page-cache-1.1.0.sh`。失败自动回退；手动回退恢复 host 原文件内容（保留绑定 inode）、移除本次新增文件、恢复运行时归档，生成旧版状态并校验/reload。无需回滚整库。证据 `qa/page-cache-1.1.0/`。
+
+没有正式客户登录、订单、支付或购物车写入。该策略不自动覆盖未知插件的个性化；新增个性化功能须先补充 Cookie/路径规则。无 Cookie 首访按 IP/地区/请求头变化的内容须禁用该店 HTML 缓存或另做变体适配。

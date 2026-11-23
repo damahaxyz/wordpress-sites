@@ -21,7 +21,9 @@
 3. 在「外观 → 菜单」维护 **HoopVibe Footer**，分配到主题的 **Footer menu** 位置。依序添加 Contact Us、FAQ、Size Guide、Shipping & Delivery、Returns & Refunds 和 Terms of Service。HoopVibe 从 WordPress 的隐私页面设置读取页脚底栏的 Privacy Policy 链接。
 4. 在手机与桌面打开首页、一个商品详情和至少一个政策页。确认页脚可见、链接属于同一店铺、正文与菜单无断链。发布后清理目标店页面缓存，再从实际店铺域名复查。若店铺处于 Coming soon，可在已登录或现有私有预览会话中检查商品和交易页面。[页面缓存运维](../plugin/page-cache-plugin/README.md)
 
-A 店的 WooCommerce Coming soon 仅限制商店页面时，结账绑定的条款页也可能显示预告页。A 店单独启用 Store Policy Visibility，按当前页面分配开放已发布的隐私和服务条款。复查时用无痕窗口打开两个政策页，再打开商店页确认可见性符合后台设置。[插件源码](../plugin/store-policy-visibility/store-policy-visibility.php)
+A 店已正常营业，原用于 Coming soon 期间放行隐私政策和条款页的 Store Policy Visibility 1.0.0 已于 2026-11-22 停用并移除。移除前后两个政策页均可公开访问，正文和页面分配不变；旧代码保存在发布备份中。以后重新启用“仅商店页面 Coming soon”时，应重新检查政策页可见性，再决定是否恢复该例外规则。
+
+原生 Sitemap 由独立的 [Sitemap Control](../plugin/sitemap-control/README.md) 管理，A 店启用默认规则，排除 Cart、Checkout 和 My account；政策页、Shop、商品及分类继续保留。政策页访问与 Sitemap 收录是两项独立配置。
 
 ## 内容维护
 

@@ -9,9 +9,11 @@ import time
 import urllib.parse
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'qa/page-cache';OUT.mkdir(parents=True,exist_ok=True)
+OUT=ROOT/'qa/page-cache-1.1.0';OUT.mkdir(parents=True,exist_ok=True)
 ENV=dict(os.environ,PAGE_CACHE_ENABLED='1')
 CHECKS=[]
+TRACKING_NAMES=['sbjs_current','sbjs_current_add','sbjs_first','sbjs_first_add','sbjs_migrations','sbjs_session','sbjs_udata']
+TRACKING_COOKIE='; '.join(name+'=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29' for name in TRACKING_NAMES)
 
 
 def command(args,env=ENV):
@@ -80,9 +82,34 @@ try:
     check(get(a,method='HEAD')[1].get('x-page-cache')=='HIT','HEAD can read existing GET cache')
     for label,url in [('Homepage',state['home_url']),('Shop page',state['shop_url']),('Product category page',state['category_url'])]:
         warm(url,'' if label=='Homepage' else 'PCP QA Stock');check(True,label+' becomes HIT for anonymous visitors')
+        tracked=get(url,headers={'Cookie':TRACKING_COOKIE})
+        check(tracked[1].get('x-page-cache')=='HIT',label+' stays HIT with all seven attribution cookies')
+        check('sourcebuster-js' in tracked[2] and 'wc-order-attribution' in tracked[2],label+' retains WooCommerce attribution scripts on HIT')
+    for name in TRACKING_NAMES:
+        check(get(a,headers={'Cookie':name+'=qa'})[1].get('x-page-cache')=='HIT',name+' alone can use anonymous cache')
+    for cookie in ['_ga=GA1.1.123.456','_ga_EDJE67JRVV=GS2.1.s123$o1$g1','_ga_OTHER=qa','unknown=value','sbjs_future=1','SBJS_CURRENT=1','sbjs.current=1','currency=EUR']:
+        check(get(a,headers={'Cookie':TRACKING_COOKIE+'; '+cookie})[1].get('x-page-cache')=='HIT','Unlisted valid cookie shares public cache: '+cookie)
+    warm(b,'PCP-PUBLIC-2-VERSION-1');before=generations();fixture('rules-add');after=generations()
+    check(after[1]!=before[1] and after[2]==before[2],'Adding custom cookie rules updates only A generation immediately')
+    check(get(b,headers={'Cookie':'currency=EUR'})[1].get('x-page-cache')=='HIT','A cookie rules do not leak into B cache')
+    for cookie in ['member_tier=gold','private_session_123=secret','private.session_123=secret']:
+        check(get(a,headers={'Cookie':cookie})[1].get('x-page-cache')=='BYPASS','Custom exact/prefix rule bypasses: '+cookie)
+    for cookie in ['wordpress_logged_in_test=1','wp_woocommerce_session_test=1','woocommerce_items_in_cart=1','woocommerce_cart_hash=qa','currency=EUR','PHPSESSID=qa','wp-postpass_qa=secret','comment_author_email_qa=private','sbjs_current[x]=1','sbjs_current=1;','sbjs_current=1;;sbjs_first=1']:
+        check(get(a,headers={'Cookie':TRACKING_COOKIE+'; '+cookie})[1].get('x-page-cache')=='BYPASS','Private or malformed cookie bypasses alongside tracking: '+cookie)
+    wp('page-cache','purge')
+    cold=get(a,headers={'Cookie':TRACKING_COOKIE+'; _ga=GA1.1.123.456; _ga_EDJE67JRVV=qa'})
+    check(cold[1].get('x-page-cache')=='MISS','Cold request with GA and attribution cookies reaches PHP')
+    check(cold[1].get('cache-control')=='public, max-age=0, s-maxage=600','PHP opts tracking-only request into storage')
+    second=get(a,headers={'Cookie':TRACKING_COOKIE.replace('typein','organic')})
+    check(second[1].get('x-page-cache')=='HIT' and second[2]==cold[2],'Different attribution values share public cached HTML')
+    check(get(a)[1].get('x-page-cache')=='HIT','Tracking-only cold request also warms no-cookie cache')
+    for path in ['/cart/','/checkout/','/my-account/','/wp-json/']:
+        check(get('http://www.brandx.local'+path,headers={'Cookie':TRACKING_COOKIE})[1].get('x-page-cache')=='BYPASS','Tracking cookies do not enable private endpoint cache: '+path)
+    check(get(a+'?cv_filter%5Baudience%5D%5B0%5D=kids',headers={'Cookie':TRACKING_COOKIE})[1].get('x-page-cache')=='BYPASS','Tracking cookies do not enable query-string cache')
+    check(get(a,headers={'Cookie':TRACKING_COOKIE,'Cache-Control':'no-cache'})[1].get('x-page-cache')=='BYPASS','Tracking cookies do not override client no-cache')
     warm(b,'PCP-PUBLIC-2-VERSION-1');check(True,'Different domain serves B content and caches independently')
     warm(sub,'PCP-SUBSITE-VERSION-1');check(True,'Subdirectory site is resolved before root site')
-    for headers,label in [({'Cookie':'wordpress_logged_in_test=1'},'WordPress login cookie'),({'Cookie':'wp_woocommerce_session_test=1'},'WooCommerce session cookie'),({'Cookie':'currency=EUR'},'Unknown personalization cookie'),({'Authorization':'Basic dGVzdDppbnZhbGlk'},'Authorization'),({'Cache-Control':'no-cache'},'Client no-cache'),({'Range':'bytes=0-20'},'Range')]:
+    for headers,label in [({'Cookie':'wordpress_logged_in_test=1'},'WordPress login cookie'),({'Cookie':'wp_woocommerce_session_test=1'},'WooCommerce session cookie'),({'Cookie':'currency=EUR'},'Configured currency cookie'),({'Authorization':'Basic dGVzdDppbnZhbGlk'},'Authorization'),({'Cache-Control':'no-cache'},'Client no-cache'),({'Range':'bytes=0-20'},'Range')]:
         check(get(a,headers=headers)[1].get('x-page-cache')=='BYPASS',label+' bypasses existing cache')
     check(get(a,method='POST')[1].get('x-page-cache')=='BYPASS','POST bypasses existing cache')
     check(get(a+'?utm_source=qa')[1].get('x-page-cache')=='BYPASS','All query strings bypass cache')
@@ -90,6 +117,7 @@ try:
         check(get(url)[1].get('x-page-cache')=='BYPASS',label+' bypasses cache')
     for label,url in [('Password page',state['password_url']),('404','http://www.brandx.local/'+state['slug']+'-missing/')]:
         first=get(url);second=get(url);check(first[1].get('x-page-cache')!='HIT' and second[1].get('x-page-cache')!='HIT',label+' never becomes HIT')
+    fixture('legacy-state');legacy=get(a);check(legacy[1].get('x-page-cache')=='BYPASS','Pre-upgrade v1 state cannot serve cached HTML');warm(a,'PCP-PUBLIC-1-VERSION-1');check(True,'PHP automatically migrates v1 state to current policy')
     pids=workers();before=generations();fixture('change');after=generations()
     check(after[1]!=before[1] and after[2]==before[2],'A content update changes only A generation')
     fresh=get(a);check(fresh[1].get('x-page-cache')=='MISS' and 'PCP-PUBLIC-1-VERSION-2' in fresh[2],'First request after update immediately uses new version without waiting for a watcher')

@@ -9,6 +9,9 @@
 .sc-options { display: flex; flex-wrap: wrap; gap: 14px 24px; }
 .sc-search-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .sc-search-row input { width: min(100%, 440px); }
+.sc-url-row input { width: min(100%, 660px); }
+#sc-featured-urls { font-family: monospace; overflow-wrap: anywhere; }
+#sc-featured-list { max-height: 300px; overflow: auto; }
 .sc-card textarea { display: block; margin-top: 10px; width: 100%; max-width: 760px; }
 .sc-content-list { max-width: 760px; }
 .sc-content-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; margin: 0; border-bottom: 1px solid #eee; }

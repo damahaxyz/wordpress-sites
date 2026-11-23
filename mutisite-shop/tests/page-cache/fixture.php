@@ -12,14 +12,14 @@ if ($mode === 'prepare') {
     $state = ['slug' => 'pcp-qa-' . strtolower(wp_generate_password(8,false)), 'sites' => [], 'created_site' => 0];
     foreach ([1,2] as $id) {
         $state['sites'][$id] = pcp_qa_site($id, function () {
-            $values=[];foreach(['woocommerce_coming_soon','woocommerce_default_customer_address','woocommerce_myaccount_page_id','blog_public','pcp_site_enabled'] as $key){$v=get_option($key,null);$values[$key]=['exists'=>$v!==null,'value'=>$v];}
+            $values=[];foreach(['woocommerce_coming_soon','woocommerce_default_customer_address','woocommerce_myaccount_page_id','blog_public','pcp_site_enabled','pcp_cookie_bypass_rules'] as $key){$v=get_option($key,null);$values[$key]=['exists'=>$v!==null,'value'=>$v];}
             return ['options'=>$values,'posts'=>[]];
         });
     }
     pcp_qa_save($path,$state);
     foreach ([1,2] as $id) {
         pcp_qa_site($id,function()use(&$state,$id,$path){
-            update_option('woocommerce_coming_soon','no');update_option('woocommerce_default_customer_address','base');update_option('blog_public',1);update_option('pcp_site_enabled',true);
+            update_option('woocommerce_coming_soon','no');update_option('woocommerce_default_customer_address','base');update_option('blog_public',1);update_option('pcp_site_enabled',true);Page_Cache::instance()->set_cookie_rules([]);
             $post=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_name'=>$state['slug'],'post_title'=>'PCP QA Public '.$id,'post_content'=>'PCP-PUBLIC-'.$id.'-VERSION-1'],true);
             if(is_wp_error($post))throw new Exception($post->get_error_message());$state['sites'][$id]['posts'][]=$post;$state['sites'][$id]['url']=get_permalink($post);pcp_qa_save($path,$state);
         });
@@ -35,6 +35,10 @@ if ($mode === 'prepare') {
     if(is_wp_error($sub))throw new Exception($sub->get_error_message());$state['created_site']=$sub;pcp_qa_save($path,$state);
     pcp_qa_site($sub,function()use(&$state,$path,$sub){update_option('woocommerce_coming_soon','no');update_option('woocommerce_default_customer_address','base');$p=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_name'=>$state['slug'],'post_title'=>'PCP QA Subsite Page','post_content'=>'PCP-SUBSITE-VERSION-1']);$state['sub_url']=get_permalink($p);pcp_qa_save($path,$state);});
     WP_CLI::log(wp_json_encode($state));
+} elseif ($mode === 'rules-add') {
+    $r=Page_Cache::instance()->set_cookie_rules(['currency','member_tier','private_session_*']);if(is_wp_error($r))throw new Exception($r->get_error_message());WP_CLI::success('A-only custom cookie rules published.');
+} elseif ($mode === 'legacy-state') {
+    $last=get_option('pcp_last_request');$last['version']=1;unset($last['cookie_rules']);update_option('pcp_last_request',$last,false);file_put_contents(Page_Cache::state_dir().'/site-1.json',wp_json_encode($last));WP_CLI::success('Recorded pre-upgrade state.');
 } elseif ($mode === 'change') {
     wp_update_post(['ID'=>$state['sites'][1]['posts'][0],'post_content'=>'PCP-PUBLIC-1-VERSION-2']);WP_CLI::success('Updated only A fixture.');
 } elseif ($mode === 'change-disabled') {
@@ -53,7 +57,7 @@ if ($mode === 'prepare') {
     $product=wc_get_product($state['product']);$product->set_regular_price('75');$product->save();WP_CLI::success('Updated test price.');
 } elseif ($mode === 'cleanup') {
     if(!$state){WP_CLI::success('No fixture.');return;}
-    foreach($state['sites'] as $id=>$data){pcp_qa_site($id,function()use($data){foreach($data['posts'] as $post){if(str_starts_with(get_the_title($post),'PCP QA '))wp_delete_post($post,true);}foreach($data['options'] as $key=>$entry){if($entry['exists'])update_option($key,$entry['value']);else delete_option($key);}});}
+    foreach($state['sites'] as $id=>$data){pcp_qa_site($id,function()use($data){foreach($data['posts'] as $post){if(($record=get_post($post))&&str_starts_with($record->post_title,'PCP QA '))wp_delete_post($post,true);}foreach($data['options'] as $key=>$entry){if($entry['exists'])update_option($key,$entry['value']);else delete_option($key);}});}
     if(!empty($state['category'])){$t=get_term($state['category'],'product_cat');if($t instanceof WP_Term&&$t->name==='PCP QA Category')wp_delete_term($t->term_id,'product_cat');}
     if($state['created_site']){$site=get_site($state['created_site']);if($site&&$site->domain==='www.brandx.local'&&$site->path==='/'.$state['slug'].'-site/'){require_once ABSPATH.'wp-admin/includes/ms.php';wpmu_delete_blog($site->blog_id,true);}}
     unlink($path);WP_CLI::success('Only recorded QA content removed; original options restored.');

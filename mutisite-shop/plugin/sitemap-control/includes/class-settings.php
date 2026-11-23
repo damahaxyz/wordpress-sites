@@ -9,7 +9,7 @@ final class Settings {
     public const OPTION = 'sitemap_control_settings';
 
     public static function defaults(): array {
-        return ['enabled' => true, 'auto_woocommerce' => true, 'manual_ids' => [], 'excluded_post_types' => [], 'excluded_taxonomies' => [], 'include_authors' => true, 'manual_noindex' => false];
+        return ['enabled' => true, 'auto_woocommerce' => true, 'manual_ids' => [], 'excluded_post_types' => [], 'excluded_taxonomies' => [], 'include_authors' => true, 'manual_noindex' => false, 'featured_urls' => []];
     }
 
     public static function get(): array {
@@ -22,6 +22,7 @@ final class Settings {
         foreach (['excluded_post_types', 'excluded_taxonomies'] as $key) {
             $settings[$key] = is_array($settings[$key]) ? array_values(array_filter($settings[$key], 'is_string')) : [];
         }
+        $settings['featured_urls'] = Featured_URLs::normalize($settings['featured_urls'], $settings)['urls'];
         return $settings;
     }
 
@@ -62,6 +63,14 @@ final class Settings {
             $values = is_array($input[$key] ?? null) ? array_filter($input[$key], 'is_string') : [];
             $out[$key] = array_values(array_intersect(array_keys($allowed), $values));
         }
+        $featured = Featured_URLs::normalize($input['featured_urls'] ?? [], $out);
+        $out['featured_urls'] = $featured['urls'];
+        if ($featured['invalid']) {
+            add_settings_error(self::OPTION, 'sc_featured_invalid', sprintf(__('Skipped %d invalid, off-site, sensitive or excluded URLs. Use this site’s public canonical URLs.', 'sitemap-control'), $featured['invalid']), 'warning');
+        }
+        if ($featured['duplicates']) {
+            add_settings_error(self::OPTION, 'sc_featured_duplicates', sprintf(__('Merged %d duplicate featured URLs.', 'sitemap-control'), $featured['duplicates']), 'info');
+        }
         return $out;
     }
 
@@ -71,8 +80,12 @@ final class Settings {
         }
         $pages = [];
         foreach (['cart', 'checkout', 'myaccount'] as $name) {
+            $assigned = get_option('woocommerce_' . $name . '_page_id', 0);
+            if (!is_numeric($assigned) || (int) $assigned <= 0) {
+                continue;
+            }
             $id = (int) wc_get_page_id($name);
-            if ($id > 0 && get_post($id)) {
+            if ($id > 0 && get_post_type($id) === 'page') {
                 $pages[$name] = $id;
             }
         }
