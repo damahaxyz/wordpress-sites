@@ -12,6 +12,8 @@ require_once get_theme_file_path( 'inc/cart.php' );
 require_once get_theme_file_path( 'inc/checkout.php' );
 require_once get_theme_file_path( 'inc/account.php' );
 require_once get_theme_file_path( 'inc/footer.php' );
+require_once get_theme_file_path( 'inc/faq.php' );
+require_once get_theme_file_path( 'inc/custom-jerseys.php' );
 
 function hoopvibe_setup(): void {
 	load_theme_textdomain( 'courtvoro', get_template_directory() . '/languages' );
@@ -44,6 +46,16 @@ function hoopvibe_enqueue_styles(): void {
 	if ( is_page_template( 'page-templates/about-us.php' ) ) {
 		wp_enqueue_style( 'courtvoro-about-us', get_theme_file_uri( 'assets/about-us.css' ), array( 'hoopvibe' ), $version );
 	}
+	if ( is_page_template( 'page-templates/faq.php' ) ) {
+		wp_enqueue_style( 'courtvoro-faq', get_theme_file_uri( 'assets/faq.css' ), array( 'hoopvibe' ), $version );
+		wp_enqueue_script( 'courtvoro-faq', get_theme_file_uri( 'assets/faq.js' ), array(), $version, true );
+	}
+	if ( is_page_template( 'page-templates/custom-jerseys.php' ) ) {
+		wp_enqueue_style( 'courtvoro-custom-jerseys', get_theme_file_uri( 'assets/custom-jerseys.css' ), array( 'hoopvibe' ), $version );
+	}
+	if ( function_exists( 'is_product' ) && is_product() && courtvoro_custom_product_ready( wc_get_product( get_queried_object_id() ) ) ) {
+		wp_enqueue_style( 'courtvoro-custom-instructions', get_theme_file_uri( 'assets/custom-instructions.css' ), array( 'courtvoro-product-page' ), $version );
+	}
 	if ( is_page_template( 'page-templates/size-guide.php' ) || ( function_exists( 'is_product' ) && is_product() && courtvoro_size_guide_page() ) ) {
 		wp_enqueue_style( 'courtvoro-size-guide', get_theme_file_uri( 'assets/size-guide.css' ), array( 'hoopvibe' ), $version );
 		wp_enqueue_script( 'courtvoro-size-guide', get_theme_file_uri( 'assets/size-guide.js' ), array(), $version, true );
@@ -61,7 +73,7 @@ function hoopvibe_enqueue_styles(): void {
 	if ( courtvoro_category_navigation() ) {
 		wp_enqueue_script( 'courtvoro-category-navigation', get_theme_file_uri( 'assets/category-navigation.js' ), array(), $version, true );
 	}
-	if ( is_page() && get_post_meta( get_queried_object_id(), '_hoopvibe_footer_page', true ) ) {
+	if ( is_page() && ! is_page_template( 'page-templates/faq.php' ) && get_post_meta( get_queried_object_id(), '_hoopvibe_footer_page', true ) ) {
 		wp_enqueue_style( 'hoopvibe-support-pages', get_theme_file_uri( 'assets/support-pages.css' ), array( 'hoopvibe' ), $version );
 		wp_enqueue_script( 'hoopvibe-support-pages', get_theme_file_uri( 'assets/support-pages.js' ), array(), $version, true );
 	}

@@ -1,0 +1,5 @@
+.single-product .cv-custom-field-guide { margin:18px 0 12px; padding:16px 18px; border:1px solid #e9d3c5; border-left:3px solid var(--hv-orange); border-radius:9px; background:#fcf2eb; color:var(--hv-muted); font-size:.82rem; line-height:1.65; }
+.single-product .cv-custom-field-guide > strong { display:block; margin-bottom:7px; color:var(--hv-ink); font-size:.89rem; }
+.single-product .cv-custom-field-guide p { margin:0 0 9px; }
+.single-product .cv-custom-field-guide .cv-custom-field-example { color:var(--hv-ink); font-size:.76rem; overflow-wrap:anywhere; }
+.single-product .cv-custom-field-guide a { display:inline-block; min-height:32px; padding-top:4px; color:var(--hv-rust); font-size:.78rem; font-weight:700; }

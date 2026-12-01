@@ -29,11 +29,13 @@ $current_term = is_product_category() ? (int) get_queried_object_id() : 0;
 		if ( is_wp_error( $parent_url ) ) {
 			continue;
 		}
-		$active = $parent->term_id === $current_term || in_array( $current_term, wp_list_pluck( $branch['children'], 'term_id' ), true );
+		$custom_current = 'custom-jerseys' === $parent->slug && is_page_template( 'page-templates/custom-jerseys.php' );
+		$parent_url = courtvoro_custom_entry_url( $parent_url );
+		$active = $custom_current || $parent->term_id === $current_term || in_array( $current_term, wp_list_pluck( $branch['children'], 'term_id' ), true );
 		?>
 		<li<?php if ( $active ) : ?> class="hv-category-current"<?php endif; ?>>
 			<?php if ( ! $branch['children'] ) : ?>
-				<a class="hv-category-trigger" href="<?php echo esc_url( $parent_url ); ?>"<?php if ( $current_term === $parent->term_id ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
+				<a class="hv-category-trigger" href="<?php echo esc_url( $parent_url ); ?>"<?php if ( $custom_current || $current_term === $parent->term_id ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
 			<?php else : ?>
 				<details class="hv-category-disclosure" name="<?php echo esc_attr( $menu_id ); ?>-categories">
 					<summary class="hv-category-trigger"><?php echo esc_html( $label ); ?></summary>
@@ -45,6 +47,7 @@ $current_term = is_product_category() ? (int) get_queried_object_id() : 0;
 								if ( is_wp_error( $url ) ) {
 									continue;
 								}
+								$url = courtvoro_custom_entry_url( $url );
 								$image_id = (int) get_term_meta( $child->term_id, 'thumbnail_id', true );
 								?>
 								<li><a href="<?php echo esc_url( $url ); ?>"<?php if ( $current_term === $child->term_id ) : ?> aria-current="page"<?php endif; ?>>

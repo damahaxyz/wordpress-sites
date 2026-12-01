@@ -4,6 +4,8 @@
 
 WordPress 核心的账户和密码通知有自己的发送流程。顾客从 WooCommerce「我的账户」或 WordPress 登录入口申请找回密码时，分别测试实际收到的邮件。FluentSMTP 负责 `wp_mail` 的投递连接、路由和日志。邮件渲染与发件连接分别验收。[项目部署记录](../DEPLOYMENT.md) · [FluentSMTP 安装及投递](https://fluentsmtp.com/docs/installing-fluent-smtp/)
 
+CourtVoro 当前邮件方案见 [CourtVoro Email Style](../plugin/courtvoro-email-style/README.md)：独立插件、每店开关，仅覆盖经典邮件共用头尾并追加内联样式；业务模板和通知投递保持原生。2026-12-01 已在本地 WooCommerce 11.2.2 完成捕获及响应式预览，并经授权发布到 A 店；实际收件箱投递需另行验证。
+
 ## 1. 先确认目标店的邮件模式
 
 打开目标店后台 **WooCommerce → 设置 → 电子邮件**，确认通知的启用状态、主题、标题、HTML／纯文本类型和实际发件配置。再到 **WooCommerce → 设置 → 高级 → 功能**，确认 **Email improvements** 和 **Block email editor** 是否启用。这两个开关各自影响设置或渲染，预览时还要确认当前这封邮件走的是哪套模板。

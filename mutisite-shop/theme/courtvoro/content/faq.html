@@ -1,0 +1,51 @@
+<!-- wp:html -->
+<div class="cv-faq" data-faq>
+  <header class="cv-faq-hero">
+    <div class="cv-faq-hero-copy">
+      <p class="hv-kicker">COURTVORO HELP CENTER</p>
+      <h1>Your CourtVoro<br>questions, answered.</h1>
+      <p>Get to know the store behind your next jersey. From finding your fit to understanding delivery and returns, here’s what to know before and after you order.</p>
+      <a class="cv-faq-about-link" href="{{aboutus_url}}">Meet CourtVoro <span aria-hidden="true">↗</span></a>
+    </div>
+    <aside class="cv-faq-hero-note" aria-label="Customer support">
+      <span class="cv-faq-note-tag">A LITTLE HELP GOES A LONG WAY</span>
+      <h2>Here for the jersey.<br> Here for the questions.</h2>
+      <p>Can’t find what you need? Tell us the product or order you’re asking about and we’ll help you with the next step.</p>
+      <a href="{{contact_us_url}}">Talk to our team <span aria-hidden="true">→</span></a>
+      <span class="cv-faq-email">{{support_email}}</span>
+    </aside>
+  </header>
+
+      <section class="cv-faq-search" data-faq-tools hidden aria-label="Find an answer">
+        <form role="search" data-faq-form>
+          <label for="cv-faq-query">What can we help you with?</label>
+          <div class="cv-faq-input-wrap"><span aria-hidden="true" class="cv-faq-search-icon"></span><input id="cv-faq-query" type="search" placeholder="Try “size”, “delivery” or “return”" autocomplete="off" aria-controls="cv-faq-results" data-faq-query><button type="button" class="cv-faq-clear" data-faq-clear hidden>Clear</button></div>
+        </form>
+        <div class="cv-faq-toolbar"><p role="status" aria-live="polite" aria-atomic="true" data-faq-status>{{question_count}} answers across {{topic_count}} topics</p><div><button type="button" class="cv-faq-text-button" data-faq-expand>Expand all</button><span aria-hidden="true">/</span><button type="button" class="cv-faq-text-button" data-faq-collapse>Collapse all</button></div></div>
+      </section>
+
+  <nav class="cv-faq-start" aria-label="Popular questions">
+    <a href="#faq-choose-size"><span aria-hidden="true">01</span><div><strong>Find your fit</strong><small>Size charts, measurements &amp; jersey cuts</small></div><span class="cv-faq-start-arrow" aria-hidden="true">↗</span></a>
+    <a href="#faq-shipping-cost"><span aria-hidden="true">02</span><div><strong>Delivery, explained</strong><small>Shipping, tracking &amp; international orders</small></div><span class="cv-faq-start-arrow" aria-hidden="true">↗</span></a>
+    <a href="#faq-return-window"><span aria-hidden="true">03</span><div><strong>Know your options</strong><small>30-day returns &amp; quality support</small></div><span class="cv-faq-start-arrow" aria-hidden="true">↗</span></a>
+  </nav>
+
+  <div class="cv-faq-layout">
+    <aside class="cv-faq-sidebar">
+      <nav class="cv-faq-topics" aria-label="FAQ topics"><h2>Browse topics</h2><ul>{{topic_links}}</ul></nav>
+      <div class="cv-faq-sidebar-note"><span class="hv-kicker">BEFORE YOU HIT CHECKOUT</span><p>Check the jersey’s size, edition and personalization, then review your delivery address and order total.</p><a href="{{shop_url}}">Back to the jerseys <span aria-hidden="true">→</span></a></div>
+    </aside>
+    <div class="cv-faq-main-content">
+
+      <div id="cv-faq-results" class="cv-faq-results">{{faq_groups}}</div>
+      <section class="cv-faq-empty" data-faq-empty hidden><span class="hv-kicker">LET’S TRY THAT AGAIN</span><h2>No answers found</h2><p>Try a shorter search, browse a topic, or ask our team about your specific question.</p><button type="button" class="hv-button" data-faq-clear>Clear search <span aria-hidden="true">→</span></button><a href="{{contact_us_url}}">Contact support</a></section>
+    </div>
+  </div>
+
+  <section class="cv-faq-contact" aria-labelledby="cv-faq-contact-title">
+    <div><p class="hv-kicker">STILL HAVE A QUESTION?</p><h2 id="cv-faq-contact-title">Tell us what you need.<br>We’ll take it from here.</h2><p>For an order question, include your order number and checkout email. For sizing, send the product link and your measurements. A clear photo helps with a wrong, damaged or defective item.</p></div>
+    <div class="cv-faq-contact-actions"><a class="hv-button" href="{{support_mailto}}">Email our team <span aria-hidden="true">→</span></a><a href="{{contact_us_url}}">Contact &amp; support details</a><small>{{support_email}}</small></div>
+  </section>
+  <p class="cv-faq-policy-note">These answers explain how to shop with us. For full details, read <a href="{{shipping_delivery_url}}">Shipping &amp; Delivery</a>, <a href="{{returns_refunds_url}}">Returns &amp; Refunds</a> and our <a href="{{terms_of_service_url}}">Terms of Service</a>. Your applicable consumer rights continue to apply.</p>
+</div>
+<!-- /wp:html -->

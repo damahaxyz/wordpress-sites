@@ -1,0 +1,261 @@
+{
+  "support_email": "service@courtvoro.com",
+  "groups": [
+    {
+      "id": "about",
+      "title": "Getting to know us",
+      "description": "The store, the selection and where to start.",
+      "items": [
+        {
+          "id": "about-courtvoro",
+          "question": "What is CourtVoro?",
+          "answer": "<p>CourtVoro is a basketball jersey store for fans who want to wear their team, player or personal connection to the game. Our selection brings together NBA and NCAA styles, current-season looks, throwbacks and selected personalized jerseys.</p><p>Explore our <a href=\"{{aboutus_url}}\">story and store</a>, or start with the <a href=\"{{shop_url}}\">jersey collection</a>. The individual product page is the best place to check a specific jersey’s details.</p>"
+        },
+        {
+          "id": "browse-teams",
+          "question": "How do I find my team, player or favorite edition?",
+          "answer": "<p>Use the team links in our navigation or footer, or search for a team or player by name. In the <a href=\"{{shop_url}}\">shop</a>, use the available filters to narrow the selection by audience, edition and other product details.</p><p>You can also start from the footer’s Shop by audience or Shop by edition links. Check the full product title, color and season before choosing.</p>"
+        },
+        {
+          "id": "audiences",
+          "question": "Do you carry jerseys for adults and younger fans?",
+          "answer": "<p>The collection includes audience options such as men, women, unisex, youth and kids. Availability varies by product and size; an audience label does not mean that every style is offered in every size.</p><p>Use the audience filters, then compare the individual item with the <a href=\"{{size_guide_url}}\">Size Guide</a>. Junior and adult size letters are not interchangeable.</p>"
+        },
+        {
+          "id": "product-availability",
+          "question": "What if the size or jersey I want is unavailable?",
+          "answer": "<p>Select the available options on the product page to check the current combination. If you cannot choose your size or the item is unavailable, <a href=\"{{contact_us_url}}\">send us the product link</a> and the option you are looking for.</p><p>We can check the item for you. Please do not assume a restock date or substitute a different size without comparing its measurements.</p>"
+        }
+      ]
+    },
+    {
+      "id": "sizing",
+      "title": "Jerseys & sizing",
+      "description": "Find a fit that works for you, not just a familiar size letter.",
+      "items": [
+        {
+          "id": "choose-size",
+          "question": "How do I choose the right jersey size?",
+          "answer": "<p>Start with your measurements and the product’s own size chart or fit information. Then use our <a href=\"{{size_guide_url}}\">Size Guide</a> to compare the relevant adult or junior range. The guide includes metric and imperial measurements.</p><p>Product-specific sizing takes priority over a general chart. If you would like help, send the product link, your chest or bust measurement and whether you prefer a closer or roomier fit.</p>"
+        },
+        {
+          "id": "between-sizes",
+          "question": "What should I do if I am between sizes?",
+          "answer": "<p>Compare both measurement ranges and think about how you will wear the jersey. A roomier option may suit layering, while a closer fit needs enough room for comfortable movement.</p><p>Do not automatically size up or down across all styles: cuts can differ. <a href=\"{{contact_us_url}}\">Ask us about the specific jersey</a> if the measurements leave you unsure.</p>"
+        },
+        {
+          "id": "body-garment-measurements",
+          "question": "Are the charts body measurements or jersey measurements?",
+          "answer": "<p>Our general <a href=\"{{size_guide_url}}\">Size Guide</a> uses body measurements. A product-specific chart may describe the garment instead, so check its labels.</p><p>A flat chest width measures one side of a jersey; doubling it gives the garment’s circumference. That is different from measuring around your body. Compare like-for-like measurements rather than treating the two figures as the same.</p>"
+        },
+        {
+          "id": "junior-sizing",
+          "question": "Can I choose kids’ or youth sizes by age alone?",
+          "answer": "<p>Use age as a starting point and compare actual measurements. Children of the same age can need different sizes, and youth, kids and adult labels describe different ranges.</p><p>Check the appropriate chart and the product’s available sizes. If you are buying as a gift, ask for the recipient’s measurements or compare a jersey they already wear, using the same measurement method.</p>"
+        },
+        {
+          "id": "jersey-editions",
+          "question": "Do editions, fabrics and jersey cuts all fit the same?",
+          "answer": "<p>No. Editions and styles can have different cuts, materials, graphics and finishing details. A season or edition name identifies a design; it is not a guarantee that two products share the same construction or sizing.</p><p>Read the description, product details, photos and size information for the item you want. If an important detail is missing, send us the link before ordering.</p>"
+        }
+      ]
+    },
+    {
+      "id": "personalization",
+      "title": "Personalization",
+      "description": "Make it yours, with the details checked before checkout.",
+      "items": [
+        {
+          "id": "personalize-jersey",
+          "question": "Can I personalize any jersey?",
+          "answer": "<p>Personalization is available on selected products. If the product page shows a personalization field, follow the options and instructions displayed there. A product without that field should not be assumed to support customization.</p><p>Choose your size, enter the requested details and check the item in your cart before paying.</p>"
+        },
+        {
+          "id": "personalization-spelling",
+          "question": "How should I enter my name or number?",
+          "answer": "<p>Enter the exact spelling, capitalization and number you want, following any instructions on the product page. Check spaces and leading zeros: for example, review whether you entered <strong>007</strong> rather than <strong>7</strong>.</p><p>Check the personalization shown in your cart and order details. If the available field does not clearly support your request, <a href=\"{{contact_us_url}}\">ask before placing the order</a>.</p>"
+        },
+        {
+          "id": "change-personalization",
+          "question": "Can I correct personalization after placing my order?",
+          "answer": "<p><a href=\"{{contact_us_url}}\">Contact us as soon as you notice the issue</a>. Include your order number, the item and the exact correction you want.</p><p>We will check the order’s processing stage. A change may no longer be possible once preparation or personalization has begun, so please do not assume the request has been accepted until we confirm it.</p>"
+        },
+        {
+          "id": "personalized-returns",
+          "question": "How do returns and quality support work for personalized jerseys?",
+          "answer": "<p>Read the <a href=\"{{returns_refunds_url}}\">Returns &amp; Refunds policy</a> and contact us about your item before sending anything back. Tell us whether the issue is a change of mind, a sizing request, an incorrect personalization or a defect, so we can explain the applicable next step.</p><p>The published 365-day limited quality guarantee includes personalized jerseys for covered defects. It is not a blanket guarantee against ordinary wear, misuse or improper care.</p>"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "title": "Orders & payment",
+      "description": "From your first cart to your order confirmation.",
+      "items": [
+        {
+          "id": "place-order",
+          "question": "What should I check before I place an order?",
+          "answer": "<p>Confirm the product, edition, color, size, quantity and any personalization. In your cart and checkout, review the discounts, delivery address, shipping choice, currency and final total.</p><p>Use an email address you can access and include any apartment or unit number in your address. Keep the order confirmation for reference.</p>"
+        },
+        {
+          "id": "guest-checkout",
+          "question": "Do I need an account to order?",
+          "answer": "<p>[courtvoro_faq_guest_checkout]</p><p>An account can help you view the orders associated with it. Visit <a href=\"{{account_url}}\">My account</a> to see the sign-in and registration options available.</p>"
+        },
+        {
+          "id": "payment-methods",
+          "question": "Which payment methods can I use?",
+          "answer": "<p>At checkout, you can pay using <strong>[courtvoro_faq_payment_methods]</strong>. The options actually available for your order are shown at checkout and may depend on the payment provider and your order details.</p><p>Follow the selected provider’s instructions to finish paying. If a payment fails or the result is unclear, check for an order confirmation or contact us before placing the same order again.</p>"
+        },
+        {
+          "id": "currency-charges",
+          "question": "What currency are prices in, and what is included in the total?",
+          "answer": "<p>The store currency is <strong>[courtvoro_faq_currency]</strong>. Review the currency, item prices, discounts, shipping and any taxes shown in your checkout total before paying.</p><p>Your bank or payment provider may apply its own conversion or transaction charges. International destination charges may also apply; see <a href=\"{{shipping_delivery_url}}\">Shipping &amp; Delivery</a> if you are unsure what is included.</p>"
+        },
+        {
+          "id": "discounts",
+          "question": "How do automatic discounts and coupon codes work?",
+          "answer": "<p>Where an offer is marked automatic, you do not need to type its code: eligible offers are evaluated in your cart. For tiered automatic offers, the highest qualifying tier applies and discount tiers do not combine.</p><p>For a manually entered code, check its terms, eligibility and any message shown in the cart. Confirm that the expected discount appears before paying; an offer is not a promise that every coupon can be combined with it.</p>"
+        },
+        {
+          "id": "change-cancel-order",
+          "question": "Can I change my size, address or order, or cancel it?",
+          "answer": "<p>Email <a href=\"{{support_mailto}}\">{{support_email}}</a> promptly with your order number and the change or cancellation you are requesting. We will check whether it can still be made before processing or dispatch.</p><p>Do not place a duplicate order as a way to request a correction. Once an order is already being prepared or has shipped, the available options can differ. Your applicable consumer rights still apply.</p>"
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Shipping & tracking",
+      "description": "Know the next step, from checkout to your door.",
+      "items": [
+        {
+          "id": "shipping-destinations",
+          "question": "Do you ship to my country or delivery address?",
+          "answer": "<p>Enter your complete delivery address at checkout to see whether shipping is available for that order. Options can depend on the destination and items you select.</p><p>If no method is available, check your country, postal code and address details. <a href=\"{{contact_us_url}}\">Ask us</a> before ordering if you are unsure whether a destination can be served.</p>"
+        },
+        {
+          "id": "shipping-cost",
+          "question": "How much is shipping, and is free shipping available?",
+          "answer": "<p><strong>[courtvoro_faq_shipping_offer]</strong></p><p>The shipping methods and final charges for your address appear at checkout. Eligibility can depend on the destination, cart and discount rules, so check the final shipping line rather than assuming an offer applies to every order.</p><p>See the full <a href=\"{{shipping_delivery_url}}\">Shipping &amp; Delivery guide</a>.</p>"
+        },
+        {
+          "id": "delivery-time",
+          "question": "When will my order arrive?",
+          "answer": "<p>Refer to any estimate shown for your items at checkout or in your order notification. Processing is the time needed to prepare an order; transit time begins after dispatch. They are separate parts of the journey.</p><p>If you need a jersey for a particular date, ask us before ordering. Do not treat a general estimate as a guaranteed arrival date. We will notify you and explain applicable options if we cannot ship within the stated time.</p>"
+        },
+        {
+          "id": "track-order",
+          "question": "Where can I find tracking information?",
+          "answer": "<p>If tracking is available, use the carrier link or tracking details in your dispatch notification. An account holder can also check the order status in <a href=\"{{account_url}}\">My account</a>.</p><p>An order status and a carrier scan describe different stages. If you have not received tracking details or cannot find the notification, contact us with your order number and checkout email.</p>"
+        },
+        {
+          "id": "tracking-delay",
+          "question": "What if tracking has stopped updating or delivery is delayed?",
+          "answer": "<p>Check the carrier’s latest update and compare it with the estimate you received. If tracking appears stalled or you need help understanding a status, send us your order number, tracking number and the last update you can see.</p><p>We will help check the situation and explain the next step. Read <a href=\"{{shipping_delivery_url}}\">Shipping &amp; Delivery</a> for the published information on delays.</p>"
+        },
+        {
+          "id": "delivered-missing",
+          "question": "Tracking says delivered, but I cannot find my parcel. What should I do?",
+          "answer": "<p>Check the delivery address and any carrier delivery note or photo. Look in the usual safe place and check with a household member or building reception where relevant.</p><p>If you still cannot locate it, <a href=\"{{contact_us_url}}\">contact us promptly</a> with your order number and tracking details so we can help investigate.</p>"
+        },
+        {
+          "id": "international-fees",
+          "question": "Will an international order have duties or extra fees?",
+          "answer": "<p>Destination taxes, duties or carrier fees may apply, depending on the country and shipping option. Review the charges shown at checkout and the <a href=\"{{shipping_delivery_url}}\">international delivery information</a>.</p><p>If it is unclear which charges are included, ask us before placing the order. Your payment provider sets any currency conversion or transaction charges it applies.</p>"
+        }
+      ]
+    },
+    {
+      "id": "returns",
+      "title": "Returns & quality",
+      "description": "Clear steps when something is not quite right.",
+      "items": [
+        {
+          "id": "return-window",
+          "question": "How long do I have to request a return or exchange?",
+          "answer": "<p>You can request a return or exchange within <strong>30 days of delivery</strong>. This is the period for making your request; contact us for the correct instructions before mailing an item.</p><p>The separate <strong>365-day limited quality guarantee</strong> also starts on delivery. Read the <a href=\"{{returns_refunds_url}}\">full policy</a> for the conditions and available remedies.</p>"
+        },
+        {
+          "id": "return-condition",
+          "question": "What condition should a change-of-mind return be in?",
+          "answer": "<p>For a change-of-mind return or size exchange, the jersey should be unworn apart from trying it on, unwashed and unaltered, with original tags attached where applicable. Keep the original packaging if you have it.</p><p>If the item was wrong, damaged or defective, explain what happened instead of treating it as a normal change-of-mind return. We will advise you on the appropriate remedy.</p>"
+        },
+        {
+          "id": "start-return",
+          "question": "How do I start a return or exchange?",
+          "answer": "<ol><li>Email <a href=\"{{support_mailto}}\">{{support_email}}</a> with your order number, the item, the reason and whether you would like a refund or exchange.</li><li>Wait for confirmation of the next step, return address and any applicable postage.</li><li>Pack and send the item as instructed; keep your shipping receipt and tracking details.</li><li>We will email the outcome after receiving and inspecting the item.</li></ol><p>Follow the <a href=\"{{returns_refunds_url}}#return-process\">full return process</a>. Do not use a parcel’s sender address as a return address unless we confirm it.</p>"
+        },
+        {
+          "id": "return-postage",
+          "question": "Who pays return postage?",
+          "answer": "<p>For a change-of-mind return, you generally cover return postage unless applicable law or an offer for your order provides otherwise. For a covered defect or fulfillment error, CourtVoro will arrange any required return shipping.</p><p>Wait for our instructions before buying postage or mailing the item. We will confirm the correct address and arrangements for your case.</p>"
+        },
+        {
+          "id": "wrong-damaged-item",
+          "question": "What if I receive the wrong, damaged or defective item?",
+          "answer": "<p>Contact us with your order number, the item and a short description of the problem. Two or three clear photos are helpful if available, including the relevant label or affected area.</p><p>Keep the item and packaging while we confirm the next step. We will advise you on the appropriate remedy and any required return arrangements under the <a href=\"{{returns_refunds_url}}\">published policy</a>.</p>"
+        },
+        {
+          "id": "quality-guarantee",
+          "question": "What does the 365-day limited quality guarantee cover?",
+          "answer": "<p>It covers defects in materials or workmanship that appear during normal use within <strong>365 days of delivery</strong> on items purchased here, including personalized jerseys. Examples include manufacturing-related seam failure, premature lifting of printed details when care instructions are followed, or premature fabric breakdown.</p><p>Ordinary wear and damage caused by accidents, misuse or improper care are outside this voluntary coverage. For a covered defect, we will repair or replace the item at no charge, or refund the purchase price if an appropriate repair or replacement is unavailable.</p><p>See <a href=\"{{returns_refunds_url}}#quality-guarantee\">coverage and how to make a claim</a>. Your applicable consumer rights continue to apply.</p>"
+        },
+        {
+          "id": "refund-exchange",
+          "question": "When will I receive my refund or exchange?",
+          "answer": "<p>After an item is received and inspected, we will email you the outcome. Approved refunds are issued to your original payment method where possible; we will let you know when the refund has been issued. The time until it appears on your statement depends on your payment provider.</p><p>Approved replacements are subject to availability. If your requested exchange is unavailable, we will contact you about a refund or other available options. See <a href=\"{{returns_refunds_url}}#refunds\">refund details</a>.</p>"
+        }
+      ]
+    },
+    {
+      "id": "care",
+      "title": "Care & gifting",
+      "description": "A few thoughtful checks for the jersey’s next chapter.",
+      "items": [
+        {
+          "id": "jersey-care",
+          "question": "How should I wash and care for my jersey?",
+          "answer": "<p>Follow the care label and any instructions on the specific product page first; different fabrics and finishes can need different treatment.</p><p>Where the label permits washing, turn the jersey inside out and avoid harsh treatment of names, numbers and graphics. Check the label before using heat, bleach, a tumble dryer or an iron. Proper care matters to the quality guarantee.</p>"
+        },
+        {
+          "id": "printed-details",
+          "question": "How can I look after printed names, numbers and graphics?",
+          "answer": "<p>Avoid rubbing or pulling at applied details, and do not iron directly over a name, number or graphic unless the item’s instructions specifically allow it. Follow the recommended washing and drying method.</p><p>If a detail appears to fail prematurely despite following the instructions, take clear photos and contact us about the <a href=\"{{returns_refunds_url}}#quality-guarantee\">limited quality guarantee</a>.</p>"
+        },
+        {
+          "id": "buying-gift",
+          "question": "What should I check when buying a jersey as a gift?",
+          "answer": "<p>Confirm the recipient’s team, player, edition and preferred fit. Compare measurements rather than guessing from a size letter, and double-check every personalization detail.</p><p>If the gift is needed by a particular date, ask about the relevant order before purchasing. Review the <a href=\"{{returns_refunds_url}}\">return request window</a>, which starts on delivery, rather than on the date the gift is opened.</p>"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "title": "Account & support",
+      "description": "Find your updates and get the right help.",
+      "items": [
+        {
+          "id": "my-account",
+          "question": "Where can I see my order and account information?",
+          "answer": "<p>Sign in through <a href=\"{{account_url}}\">My account</a> to view orders associated with that account and the address or account options available there.</p><p>If you checked out as a guest, keep your order confirmation. If an order is not listed in your account, email us with its order number and the email used at checkout rather than assuming it has been cancelled.</p>"
+        },
+        {
+          "id": "missing-confirmation",
+          "question": "What if I have not received an order email?",
+          "answer": "<p>Check your spam, junk and other inbox folders, and look for the email address you used at checkout. If you have an account, check whether the order appears in <a href=\"{{account_url}}\">My account</a>.</p><p>If you are still unsure whether an order or payment went through, contact us with the details you have. Do not send a password or full card number, and avoid placing the same order again until the situation is clear.</p>"
+        },
+        {
+          "id": "reset-password",
+          "question": "How do I reset my account password?",
+          "answer": "<p>Use <a href=\"{{password_url}}\">Lost your password?</a> from My account and enter the requested account information. Follow the reset email sent to the address associated with your account.</p><p>If a link has expired or no longer works, request a new one and check your inbox and spam folder. Our team does not need your password to help with an order.</p>"
+        },
+        {
+          "id": "contact-support",
+          "question": "How do I contact you, and what information should I include?",
+          "answer": "<p>Email <a href=\"{{support_mailto}}\">{{support_email}}</a>. For an order, include the order number and checkout email; for delivery, add tracking details if available; for a sizing question, send the product link and measurements. A short description and photos help with a wrong, damaged or defective item.</p><p>Keep passwords and full payment card details out of your message. Visit <a href=\"{{contact_us_url}}\">Contact Us</a> for support details or our <a href=\"{{privacy_policy_url}}\">Privacy Policy</a> for information about personal data and privacy requests.</p>"
+        }
+      ]
+    }
+  ]
+}

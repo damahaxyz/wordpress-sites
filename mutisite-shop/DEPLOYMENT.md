@@ -624,3 +624,57 @@ Cookie 配置审计与后续排查见 `docs/PAGE-CACHE-COOKIE-AUDIT.md`。本次
 正式备份 `/root/wordpress-sites/mutisite-shop/backups/page-cache-1.1.0.Qh3Bpk/`，含旧 host 文件、运行时插件归档、before/after 及 HTTP 验收。执行脚本阶段目录 `/root/wordpress-sites/mutisite-shop/runtime/page-cache-1.1.0.wO0nUn`；源脚本 `scripts/deploy-page-cache-1.1.0.sh`。失败自动回退；手动回退恢复 host 原文件内容（保留绑定 inode）、移除本次新增文件、恢复运行时归档，生成旧版状态并校验/reload。无需回滚整库。证据 `qa/page-cache-1.1.0/`。
 
 没有正式客户登录、订单、支付或购物车写入。该策略不自动覆盖未知插件的个性化；新增个性化功能须先补充 Cookie/路径规则。无 Cookie 首访按 IP/地区/请求头变化的内容须禁用该店 HTML 缓存或另做变体适配。
+
+## FJV 商品批量改价（2026-11-24，Asia/Taipei）
+
+按用户授权更新正式 A 店 SKU 以 `FJV-` 开头的商品：319 款可变商品、1,595 个尺码变体。Regular Price = 修改前 Regular Price × 3.5，Sale Price = 修改前实际售价 × 2.2；两项均取乘积整数部分加 0.90（非四舍五入）。例如 21.98 → Regular 76.90 / Sale 48.90；26.00 → 91.90 / 57.90；39.89 → 139.90 / 87.90。全部目标修改前无促销价或促销日期，实际售价与 Regular 相同。
+
+固定明细 `qa/fjv-price-update/plan.json`，SHA-256 `6f551934bef9ce89444aba7ed64a4463378a18377113f8bd5d21d3e485aa889e`；便于人工查看的明细 `qa/fjv-price-update/preview.csv`。辅助 `scripts/container/update-fjv-prices-20261124.php` 校验站点、币种、完整 SKU 范围及旧价，使用 WooCommerce CRUD 写变体，原生价格同步更新父商品，不重复乘算。脚本 `scripts/update-fjv-prices-20261124.sh` 先落盘快照，失败回退固定旧价，成功验收后恢复原缓存设置。
+
+本地临时商品验证精确十进制计算、促销价即时生效、父商品价格范围、非价格业务字段及原价回退，通过后自动删除测试商品与临时脚本。正式全量核对 1,595 个变体的 Regular/Sale/实际价、促销日期、319 个父商品 min/max 价格及非价格字段；A 店其他 SKU、B/C 店价格哈希和各店主题、可见性、插件与业务设置前后一致。改价期间仅 A 店临时绕过 Page Cache，完成后恢复原启用值并刷新 A 店缓存版本。公网抽查三种价位共 15 个变体，商品页面划线原价、促销价与原生变体 JSON 均正确，第二次请求均 HIT。无订单、支付、客户或购物车写入。
+
+正式备份 `/root/wordpress-sites/mutisite-shop/backups/fjv-prices-20261124.aKPfAu/`，包含不可变计划、helper、执行脚本、before.json、进度及校验结果。本地证据 `qa/fjv-price-update/production-backup/` 和 `public-verification.json`。如需回退，将备份中的 helper.php、plan.json、before.json 复制到 WordPress 容器 `/tmp/fjv-price-update-20261124/`，先暂时关闭 A 店 Page Cache，再运行 helper 的 `rollback` 模式和 `finish` 模式（第二参数均为该容器目录）。回退拒绝覆盖与本次旧价/新价均不一致的并发改价，禁止重新执行乘算或恢复整库。
+
+
+## CourtVoro Email Style 1.0.0 / 已发布 A 店（2026-12-01，Asia/Taipei）
+
+按用户授权发布独立邮件插件 `plugin/courtvoro-email-style/` 到 A 店 www.courtvoro.com。采用与网站一致的黑、米白、球场橙和现有 Logo。只映射 WooCommerce 经典邮件头尾，追加原生内联 CSS；订单、金额、退款、地址、商品行和账户模板仍使用上游。新增每店开关，A 店启用；Block Email Editor 开启时退出自定义布局。WordPress 当前店顾客的找回密码邮件保留原收件人、主题、正文和 URL，仅包装 HTML；非顾客核心通知不改。
+
+正式 WordPress 7.1.5 / WooCommerce 11.2.2，Email improvements ON、Block Email Editor OFF。只修改 A 店邮件品牌开关、Logo/宽度和调色板及本店插件激活，保留页脚内容、所有通知开关和内容、发件人及 FluentSMTP 设置。B/C 原邮件设置、主题、Coming soon 和激活状态、网络插件集合逐项一致；设置中的 SMTP 和通知内容仅保存哈希比较，未输出连接密钥或收件人。
+
+本地 WordPress 7.0.4 / WooCommerce 11.2.2 共 67 项集成检查通过：实际状态转换通知捕获、部分及全额退款、注册、WooCommerce / WordPress 顾客找回密码、原生重置 key 有效性、付款及访客链接、定制 007、尺码、优惠、运费、总额、地址、纯文本不变、B/C 隔离、扩展模板及区块模式退出。15 封 HTML × 320/390/1120px 布局、深色及屏蔽图片预览通过并人工检查。真实 Gmail/Outlook/移动邮箱投递尚未验证。临时订单、退款、商品、优惠券和顾客已清理，测试邮件全部本地捕获；预览令牌脱敏。
+
+首次发布因 CLI 的 `plugins_url()` 生成 HTTP Logo 地址，公网返回 301 而导致严格二进制校验失败，已自动回退并逐项确认原配置一致（备份 `backups/courtvoro-email-style-1.0.0.qqraq6/`）。修正为跟随本站 HTTPS 协议并追加版本参数，公网校验支持重定向后重发。本次最终全部 7 个安装文件与 ZIP 哈希一致，线上纯渲染和纯文本检查通过，公网 HTTPS Logo 在服务器及本地网络均与源 PNG 哈希一致。未读取真实客户订单，未创建线上测试订单或账号，未发送正式测试邮件，未重启容器或更改 Nginx。
+
+最终 ZIP `runtime/packages/courtvoro-email-style-1.0.0.zip`，SHA-256 `17f393f32198784646ca9dc164b755b05928cbac2d24263abb20f53baa9a3f01`。正式备份 `/root/wordpress-sites/mutisite-shop/backups/courtvoro-email-style-1.0.0.prdYcD/`，含 before/after、最终 ZIP、helper、发布脚本、HTML 与公网校验。正式 Logo `https://www.courtvoro.com/wp-content/plugins/courtvoro-email-style/assets/courtvoro-logo.png?ver=1.0.0`，PNG SHA-256 `4f1380f1c17454b281c8ba31daff73ba8dc5aa6150be3ecf1ffddce01300bbc8`。源码入口 `scripts/container/courtvoro-email-style-release.php`、`scripts/deploy-courtvoro-email-style-1.0.0.sh`；本地证据 `qa/email-style-1.0.0/production-backup/`。
+
+手动回退：将该次备份的 helper.php 和 before.json 复制到 WordPress 容器 `/tmp/cve-email-release/`，运行 `php /tmp/cve-email-release/helper.php rollback /tmp/cve-email-release`，仅停用 A 店本插件并恢复该次邮件品牌选项，校验 SMTP、通知及其他店一致；无需恢复整库或回滚订单。helper 固定校验 A 店、CourtVoro 主题与 WC 11.2.2，未来升级后回退需先重新核对兼容性。
+
+
+## CourtVoro FAQ 0.2.33 / 本地完成，待发布（2026-12-01，Asia/Taipei）
+
+只读核对正式 FAQ（ID 2553）、配送、退换、联系、条款、尺码与 About 页面及当前 WooCommerce 规则。FAQ 原有 7 问，扩充为 40 问、8 主题；保留既有 30 天退换申请及 365 天有限质量保障条件，未新增固定配送/退款/客服时效、官方授权或无条件退货承诺。FAQ 正文和搜索/导航布局可在现有页面编辑，专属模板与 CSS/JS 仅该页加载。
+
+原生 details 保留无脚本访问；页内搜索匹配问题和答案，支持空结果、清除、Escape、全部展开/收起、直达问题锚点和读屏状态。支付方式、币种、访客结账、配送优惠从当前店读取，付款和访客配置变更会请求更新本站缓存。所有店内链接由本站 API 生成，客服邮箱取现有公开政策。
+
+本地 WP 7.0.4 / WC 11.2.2 的 79 项内容/链接检查及 118 项浏览器/回归检查通过，覆盖 320/390/768/1120/1440、键盘、无脚本和交易页；11 个线上政策/账户落地页 HTTP 200，退换流程锚点有效。测试参考页已删除，原本地 Coming soon 与店名恢复；新 FAQ 保留。没有线上改价、订单、账号、邮件或配置写入。
+
+候选主题包 `runtime/packages/courtvoro-0.2.33.zip`，SHA-256 `6a69f54f8cd9c15ff8a57558444aa1a70b0da7dead21ddb5eb18353220d8fd49`；只覆盖 FAQ 相关 8 个代码/内容文件的增量包 `runtime/packages/courtvoro-faq-0.2.33.tar.gz`，SHA-256 `b3cbd8cc61a895b53d64281173cd9637758cff17c099818cba5d03b003ff6fb2`。现有线上 functions/style 哈希与验收基线一致，新增路径不存在；原运行时 README 与本地文档不同，增量部署不覆盖该文件。发布必须先备份完整主题及 FAQ 正文/模板元数据，保留原 URL、ID 和其他政策页面；如审阅后正文有变应停止覆盖。
+
+证据与可独立审阅的预览 `qa/faq-0.2.33/`；初始内容在 `theme/courtvoro/data/faq.json`，显式发布入口 `scripts/container/publish-courtvoro-faq.php`。本次尚未发布正式 FAQ。
+
+## CourtVoro Custom Jerseys 0.2.34 / 本地完成，待发布（2026-12-01，Asia/Taipei）
+
+按用户要求新增独立定制服务专题 `/custom-jerseys/`，详细说明数字与说明的提交位置、60 字符示例、下单核对、按所选球衣其他版本匹配的工艺、交付沟通、护理与质量保障。页面约 1,286 个英文词，含八款商品、四步流程和九个定制问答。完整 FAQ 继续是独立页面，采用与 About Us / Size Guide 一致的品牌样式，40 问/8 主题；专题页链接到完整 FAQ，不替代它。
+
+只读核对正式定制分类 584 款，均启用 Personalization，但记录销量均为 0。动态列表按原生 lookup 销量优先，没有销量时按不同球队的最新款补足八款，使用精选文案；不虚构畅销数据。只显示已发布、可见、有库存、可购买且启用定制的简单/可变商品。8 个代表商品的公开图片与原生属性/价格仅导入本地验收，运行时代码不固定正式商品 ID、域名或价格。
+
+主导航（桌面/手机、分类专属渲染和普通菜单）、页脚及正文的 Custom Jerseys 未筛选分类链接先进入专题；专题“查看全部”直接进入原分类。没有改写 `get_term_link()`、没有重定向分类，没有修改线上菜单数据。缺少专题或分类时保留原入口/Shop 回退，防止误将所有 Shop 入口导向专题。定制商品旁的说明复用现有字段与校验；未改插件业务、定制值、订单、支付或邮件发送逻辑。
+
+本地 WP 7.0.4 / WC 11.2.2 通过 45 项内容/商品/订单集成检查、103 项浏览器检查及 FAQ 79 项内容回归。覆盖 320/390/768/1120/1440、图片、长标题/按钮对齐、导航和更多分类路径、键盘、无脚本、简单与可变商品、空/超长/非法定制值、007 前导零、同款不同内容分行、真实浏览器加购至区块购物车、原生 HPOS 订单项持久化、缺货/隐藏/未启用定制排除、销量更新/缓存失效、空列表及 B/C 隔离。购物车需等待原生 Store API 商品行渲染完成后核对，不能仅以 networkidle 判断已可读。
+
+临时商品、变体、媒体、菜单、参考页、订单和 5 个测试购物车会话已删除；原本地 About 正文、菜单、Coming soon 与店名恢复，保留新定制页（本地 ID 679）及独立 FAQ（ID 622）。正式站没有本次写入或订单/邮件操作。测试脚本 `scripts/container/courtvoro-custom-qa.php`、`scripts/verify-courtvoro-custom.mjs`，证据、清理结果、可独立打开的桌面/手机预览在 `qa/custom-0.2.34/`；FAQ 单页预览在 `qa/faq-0.2.33/preview.html`。
+
+候选完整主题包 `runtime/packages/courtvoro-0.2.34.zip`，SHA-256 `6307a9556afc8f5f1463a04a4e016e5c9108e605acf4863541040d394c8bec80`；服务页发布材料 `runtime/packages/courtvoro-service-pages-0.2.34.tar.gz`，SHA-256 `299b880308ed43a12b14c0f5fe6e58acba0a6e85885b1d4256faa030b8b53af6`。包含 FAQ 0.2.33 源码；旧 0.2.33 包保留，不可用新源码覆盖旧版本包。
+
+正式发布仍需本次服务页更新授权。发布前核对所有店铺主题、当前文件哈希、FAQ 正文/模板/菜单及 Custom Jerseys slug 冲突，备份完整主题、FAQ 正文和两页元数据。`publish-courtvoro-custom.php` 的正式快照路径为 `/tmp/courtvoro-custom-release/before.json`，其 `custom_page` 为不存在时的 null，或现有管理页的 `id` 和 `content_sha256`；现有非管理页会拒绝覆盖。FAQ 发布仍使用对应 before 快照并保留正式 ID 2553。两个脚本仅显式发布时写内容，平时编辑器维护的正文不会被运行时刷新。回退仅恢复主题及本次两页正文/模板（新创建的定制页按快照移除），刷新 A 店 Page Cache；不恢复整库、不回滚订单，B/C 继续 Storefront。

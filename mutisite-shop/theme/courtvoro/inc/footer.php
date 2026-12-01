@@ -46,6 +46,7 @@ function courtvoro_footer_links( string $group ): array {
 		if ( $term ) {
 			$url = get_term_link( $term );
 			if ( ! is_wp_error( $url ) ) {
+				$url = courtvoro_custom_entry_url( $url );
 				$links[] = array( 'label' => $term->name, 'url' => $url );
 			}
 		}
