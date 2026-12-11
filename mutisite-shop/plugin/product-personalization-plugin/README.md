@@ -38,5 +38,5 @@ WooCommerce 商品定制文字插件，适用于 Multisite。支持普通商品�
 将 ZIP 上传到 WordPress，或使用 WP-CLI 安装。在 Multisite 网络后台可网络启用，各店铺商品设置独立。商品页输入框使用 WooCommerce 标准加购表单挂钩，适用于本项目的 Storefront 商品页。
 
 ```bash
-./scripts/wp.sh plugin install /opt/mutisite/packages/product-personalization-plugin-1.0.0.zip --activate-network
+./scripts-ai/wp.sh plugin install /opt/mutisite/packages/product-personalization-plugin-1.0.0.zip --activate-network
 ```

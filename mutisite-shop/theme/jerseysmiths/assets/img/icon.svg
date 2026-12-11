@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">JerseySmiths site icon</title>
+  <rect width="64" height="64" rx="15" fill="#C8F136"/>
+  <path fill="#0A3B2E" d="M22 14 26 12 32 18 38 12 42 14 55 24 48 33 43 29V49l-2 2H23l-2-2V29l-5 4-7-9Z"/>
+  <path fill="#C8F136" d="M30 23.5h10.5l-4.2 5h-6c-.95 0-1.65.7-1.65 1.6s.7 1.6 1.65 1.6h4.4c3.6 0 6.05 2.65 6.05 6.45s-2.8 6.35-6.5 6.35H22.8l4.2-5h7c1 0 1.75-.7 1.75-1.6s-.75-1.55-1.75-1.55h-4.3c-3.65 0-6.1-2.4-6.1-6.05s2.65-6.8 6.4-6.8Z"/>
+</svg>

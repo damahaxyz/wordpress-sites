@@ -54,7 +54,7 @@
 | WooCommerce 仅网络启用，无兼容桥 | 自动券主类未加载 |
 | 同进程补上现有桥等价检测 | 主类正常加载 |
 
-审计脚本：`scripts/container/audit-auto-apply-upstream-local.php`。结果：`qa/auto-apply-source-audit/runtime.log`。这是上述具体路径的验证，不等同于已通过新版本正式站或所有浏览器流程验收。
+审计脚本：`scripts-ai/container/audit-auto-apply-upstream-local.php`。结果：`qa/auto-apply-source-audit/runtime.log`。这是上述具体路径的验证，不等同于已通过新版本正式站或所有浏览器流程验收。
 
 ## 必须一起迁移的旧功能
 
@@ -111,4 +111,4 @@ Page Cache 已经监听 `sa_aacscwc_auto_apply_coupons` 配置变化和一般优
 - ZIP：`runtime/packages/auto-apply-coupons-1.2.0-local.1.zip`；SHA-256：`e87c09dba0610610ee75c8d38b861d54d71720fc30351eb40f32f6a24c14fa6d`。
 - 正式回退备份：`/root/wordpress-sites/mutisite-shop/backups/auto-apply-1.2.0.yQSGlp/`，包括旧插件归档、MU 桥、切换前后配置、迁移和计算核验记录。只需恢复旧插件代码和相应插件配置，不回滚订单或整库。
 - 本地旧源码归档为 `runtime/packages/mutisite-promotions-2.0.0-retired.tar.gz`，旧桥归档为 `runtime/packages/mutisite-auto-apply-compat-retired.php`，已移出运行源码目录。源码来源清单保留官方包校验，并标记当前工作副本已修改。
-- 验收日志与截图：`qa/auto-apply-1.2.0/`。发布脚本为 `scripts/deploy-auto-apply-local-fork.sh`，包含前置规则核对、备份、维护模式、失败回退、原生数据/展示对比及移除步骤；发布辅助脚本只允许 CLI。该脚本用于本次受控切换，不应对已迁移站点重复运行。
+- 验收日志与截图：`qa/auto-apply-1.2.0/`。发布脚本为 `scripts-ai/deploy-auto-apply-local-fork.sh`，包含前置规则核对、备份、维护模式、失败回退、原生数据/展示对比及移除步骤；发布辅助脚本只允许 CLI。该脚本用于本次受控切换，不应对已迁移站点重复运行。

@@ -10,7 +10,7 @@
 
 商品详情页在原生必填 Personalization 字段前追加简短填写提示和教程链接，单独加载 `assets/custom-instructions.css`。保留现有 60 字符、一行输入、服务器校验、同款不同文字分行、订单元数据与支付逻辑；示例 `Number: 007; Name: TAYLOR; Notes: match this style` 同时包含数字与说明。缝制、热贴、印制均作按款式区分的介绍，不将所有产品承诺为刺绣、不增加固定生产时间或自动出稿步骤。
 
-初始可编辑正文在 `content/custom-jerseys.html`，运行 `scripts/container/publish-courtvoro-custom.php` 显式创建页面/分配模板；运行时不会覆盖后台修改过的正文。链接随本站生成，商品列表与首图通过两个短代码保持动态。发布脚本仅允许 A 店 CourtVoro，正式运行须提供匹配的页面前置快照并保留主题回退包。
+初始可编辑正文在 `content/custom-jerseys.html`，运行 `scripts-ai/container/publish-courtvoro-custom.php` 显式创建页面/分配模板；运行时不会覆盖后台修改过的正文。链接随本站生成，商品列表与首图通过两个短代码保持动态。发布脚本仅允许 A 店 CourtVoro，正式运行须提供匹配的页面前置快照并保留主题回退包。
 
 ## 0.2.33 FAQ 帮助中心
 
@@ -18,7 +18,7 @@ FAQ 从七个简短问题扩充为 40 个问题、8 个主题：认识店铺、�
 
 独立 `page-templates/faq.php` 和仅本页加载的 `assets/faq.css` / `faq.js` 提供品牌介绍、热门问题、靠前的页内搜索、主题导航、原生 details 折叠、全部展开/收起、问题直达链接和客服入口。搜索在浏览器中匹配问题与答案，支持空结果、清空、Escape 和状态播报，不发送查询或创建购物会话。无脚本时所有答案仍在服务端 HTML，原生折叠与主题锚点可用。
 
-答案初始来源在 `data/faq.json`，版式在 `content/faq.html`。`scripts/container/publish-courtvoro-faq.php` 仅在明确发布时将其生成到现有 FAQ 页，并分配专属模板；运行时不覆盖后台编辑过的正文。所有问题与答案可在 WordPress 页面内容中维护。HTML 内含搜索表单，受信任的 CLI 发布脚本在本次保存范围内保留该模板的表单控件，随后恢复原过滤器。
+答案初始来源在 `data/faq.json`，版式在 `content/faq.html`。`scripts-ai/container/publish-courtvoro-faq.php` 仅在明确发布时将其生成到现有 FAQ 页，并分配专属模板；运行时不覆盖后台编辑过的正文。所有问题与答案可在 WordPress 页面内容中维护。HTML 内含搜索表单，受信任的 CLI 发布脚本在本次保存范围内保留该模板的表单控件，随后恢复原过滤器。
 
 FAQ 的配送优惠、已启用支付方式、币种及访客结账说明使用四个本站短代码读取当前设置；配送插件停用或未配置时有可读回退。客服邮箱来自已发布联系/退换政策，作为 FAQ 内容维护；店内页面链接用当前站点与 WooCommerce API 生成。
 
@@ -108,11 +108,11 @@ WooCommerce 提供商品模板和表单、区块购物车及结账、Thank You�
 
 ## 0.2.18 About Us
 
-`/aboutus/` 使用 `page-templates/about-us.php`，独立加载 `assets/about-us.css`。页面内容可在 WordPress 页面编辑器修改；初始版本来自 `content/about-us.html`，由 `scripts/container/publish-courtvoro-about-us.php` 解析本站链接后发布。三张用户提供的店内照片压缩为最大 1000px WebP。首页店铺简介图片与文字入口均使用页面 permalink 跳转。沿用已有主导航的 `/aboutus` 地址。
+`/aboutus/` 使用 `page-templates/about-us.php`，独立加载 `assets/about-us.css`。页面内容可在 WordPress 页面编辑器修改；初始版本来自 `content/about-us.html`，由 `scripts-ai/container/publish-courtvoro-about-us.php` 解析本站链接后发布。三张用户提供的店内照片压缩为最大 1000px WebP。首页店铺简介图片与文字入口均使用页面 permalink 跳转。沿用已有主导航的 `/aboutus` 地址。
 
 ## 0.2.19 Size Guide
 
-保留 `/size-guide/` 页面 ID 和入口。使用 `page-templates/size-guide.php` 及独立 CSS/JS，页面文字和表格保存在原生页面内容中，可在后台编辑。参考数据快照位于 `data/size-guide.json`（2026-11-18 读取 Pro Kit Vault 指定 Size Guide：7 表、44 行）；通过 `scripts/container/publish-courtvoro-size-guide.php` 渲染。六类页签、cm/kg 与 in/lb 切换、局部横向滚动、测量说明和联系入口。无 JS 时显示全部表与两种单位。数值沿用参考原始值，不重新四舍五入，也不外推 3XL 以上测量。仅作为身体尺寸参考，商品特定尺码优先。
+保留 `/size-guide/` 页面 ID 和入口。使用 `page-templates/size-guide.php` 及独立 CSS/JS，页面文字和表格保存在原生页面内容中，可在后台编辑。参考数据快照位于 `data/size-guide.json`（2026-11-18 读取 Pro Kit Vault 指定 Size Guide：7 表、44 行）；通过 `scripts-ai/container/publish-courtvoro-size-guide.php` 渲染。六类页签、cm/kg 与 in/lb 切换、局部横向滚动、测量说明和联系入口。无 JS 时显示全部表与两种单位。数值沿用参考原始值，不重新四舍五入，也不外推 3XL 以上测量。仅作为身体尺寸参考，商品特定尺码优先。
 
 ## 0.2.20 商品购买区
 

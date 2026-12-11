@@ -65,9 +65,9 @@ Nginx 每个符合条件的动态请求读取两个小 JSON 文件，不进入 P
 
 ```bash
 # 在 mutisite-shop 项目目录生成安装包。
-./scripts/package-page-cache.sh
-./scripts/wp.sh plugin install /opt/mutisite/packages/page-cache-plugin.zip --activate-network
-./scripts/wp.sh page-cache status --all --format=json
+./scripts-ai/package-page-cache.sh
+./scripts-ai/wp.sh plugin install /opt/mutisite/packages/page-cache-plugin.zip --activate-network
+./scripts-ai/wp.sh page-cache status --all --format=json
 ```
 
 默认 `PAGE_CACHE_ENABLED=0`。完整的首次部署、正式站更新、启用与回退步骤见项目 `DEPLOYMENT.md` 的 Page Cache 章节。
@@ -77,11 +77,11 @@ Nginx 每个符合条件的动态请求读取两个小 JSON 文件，不进入 P
 后台：单店 **工具 → Page Cache**；网络后台 **设置 → Page Cache**。管理员可清当前店，超级管理员可清全网络。界面“状态已发布”表示 JSON 写入成功，实际缓存仍需检查 HTTP 响应头。
 
 ```bash
-./scripts/wp.sh --url=https://www.courtvoro.com page-cache status
-./scripts/wp.sh --url=https://www.courtvoro.com page-cache purge
-./scripts/wp.sh page-cache purge --all
-./scripts/wp.sh --url=https://www.courtvoro.com page-cache disable
-./scripts/wp.sh --url=https://www.courtvoro.com page-cache enable
+./scripts-ai/wp.sh --url=https://www.courtvoro.com page-cache status
+./scripts-ai/wp.sh --url=https://www.courtvoro.com page-cache purge
+./scripts-ai/wp.sh page-cache purge --all
+./scripts-ai/wp.sh --url=https://www.courtvoro.com page-cache disable
+./scripts-ai/wp.sh --url=https://www.courtvoro.com page-cache enable
 ```
 
 批量导入前可 `disable` 当前店，完成后 `enable`；禁用期间普通内容变化不反复生成版本，重新启用会发布新版本，读取最新内容。

@@ -1,7 +1,16 @@
 <?php
-/** Two-level navigation from the current store's WooCommerce categories. */
+/** Store navigation and team archive entry points. */
 
 defined( 'ABSPATH' ) || exit;
+
+function courtvoro_team_divisions(): array {
+	return array( 'atlantic', 'central', 'northwest', 'pacific', 'southeast', 'southwest' );
+}
+
+function courtvoro_is_team_category( WP_Term $term ): bool {
+	$parent = $term->parent ? get_term( $term->parent, 'product_cat' ) : null;
+	return $parent instanceof WP_Term && in_array( $parent->slug, courtvoro_team_divisions(), true );
+}
 
 function courtvoro_category_navigation(): array {
 	static $menus = array();
@@ -61,12 +70,68 @@ function courtvoro_category_navigation(): array {
 				'menu_items' => $collect_branch( $item ),
 			);
 		}
-		return $menus[ $site_id ];
+	} else {
+		foreach ( $roots as $id => $root ) {
+			$menus[ $site_id ][] = array( 'term' => $root, 'children' => $children[ $id ] ?? array() );
+		}
 	}
-	foreach ( $roots as $id => $root ) {
-		$menus[ $site_id ][] = array( 'term' => $root, 'children' => $children[ $id ] ?? array() );
-	}
+	$menus[ $site_id ] = courtvoro_group_shop_navigation( $menus[ $site_id ] );
 	return $menus[ $site_id ];
+}
+
+/** Replace the catalogue entries with two disclosures and keep other configured menu branches. */
+function courtvoro_group_shop_navigation( array $branches ): array {
+	if ( ! function_exists( 'wc_get_page_id' ) || wc_get_page_id( 'shop' ) <= 0 ) {
+		return $branches;
+	}
+	$shop_url = wc_get_page_permalink( 'shop' );
+	$teams = courtvoro_home_teams();
+	$collections = courtvoro_collection_links();
+	$custom_url = isset( $collections['custom'] ) || courtvoro_custom_service_page() ? courtvoro_custom_service_url() : '';
+	$menu = array();
+	$remaining = array();
+	foreach ( $branches as $branch ) {
+		$slug = $branch['term']->slug ?? '';
+		$url = $branch['menu_item']->url ?? '';
+		$relative = untrailingslashit( $url );
+		if ( in_array( $slug, courtvoro_team_divisions(), true ) || ( 'custom-jerseys' === $slug && $custom_url ) ) {
+			continue;
+		}
+		if ( $relative === untrailingslashit( $shop_url ) || ( $custom_url && $relative === untrailingslashit( $custom_url ) ) ) {
+			continue;
+		}
+		if ( '/' === $url || $relative === untrailingslashit( home_url( '/' ) ) ) {
+			$menu[] = $branch;
+		} else {
+			$remaining[] = $branch;
+		}
+	}
+	if ( $teams ) {
+		$menu[] = array(
+			'panel'   => 'teams',
+			'label'   => __( 'Shop by Team', 'courtvoro' ),
+			'url'     => home_url( count( $teams ) > 6 ? '/#all-teams' : '/#shop-by-team' ),
+			'teams'   => $teams,
+			'current' => is_product_category() && ( courtvoro_is_team_category( get_queried_object() ) || is_product_category( courtvoro_team_divisions() ) ),
+		);
+	}
+	unset( $collections['custom'] );
+	$menu[] = array(
+		'panel'       => $collections ? 'collections' : '',
+		'label'       => __( 'Shop Jerseys', 'courtvoro' ),
+		'url'         => $shop_url,
+		'collections' => $collections,
+		'current'     => is_shop(),
+	);
+	if ( $custom_url ) {
+		$menu[] = array(
+			'panel'   => '',
+			'label'   => __( 'Custom Jerseys', 'courtvoro' ),
+			'url'     => $custom_url,
+			'current' => is_page_template( 'page-templates/custom-jerseys.php' ) || is_product_category( 'custom-jerseys' ),
+		);
+	}
+	return array_merge( $menu, $remaining );
 }
 
 function courtvoro_team_archive_image(): void {

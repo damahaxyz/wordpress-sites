@@ -1,0 +1,140 @@
+.mshop-campaign {
+    --mshop-campaign-surface: #f5f3ef;
+    --mshop-campaign-ink: #171717;
+    --mshop-campaign-cta: #272727;
+    margin-block: clamp(1.25rem, 4vw, 3rem);
+}
+
+.mshop-campaign--hero {
+    background: var(--mshop-campaign-surface);
+    color: var(--mshop-campaign-ink);
+}
+
+.mshop-campaign--with-image {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+}
+
+.mshop-campaign__badge {
+    display: inline-block;
+    margin: 0 0 .5rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.mshop-campaign__copy {
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    overflow-wrap: anywhere;
+}
+
+.mshop-campaign__image img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mshop-campaign--module {
+    padding-block: clamp(.75rem, 2vw, 1.75rem);
+    border-block: 1px solid currentColor;
+}
+
+.mshop-campaign__details {
+    max-width: 70ch;
+}
+
+.mshop-campaign__button {
+    display: inline-block;
+    padding: .7rem 1.1rem;
+    background: var(--mshop-campaign-cta);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mshop-campaign__button:hover,
+.mshop-campaign__button:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.mshop-campaign--module .woocommerce,
+.mshop-campaign-page__products {
+    margin-top: 2rem;
+}
+
+.mshop-campaign--notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    padding: .75rem 1rem;
+    background: var(--mshop-campaign-surface);
+    color: var(--mshop-campaign-ink);
+}
+
+.mshop-campaign--notice .mshop-campaign__button {
+    padding: .35rem .75rem;
+}
+
+/* Built-in theme-neutral Campaign Landing Page fallback */
+.mshop-campaign-page {
+    padding-block: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.mshop-campaign-page__inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.mshop-campaign-page__banner {
+    margin-bottom: 1.25rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid #d97706;
+    background: #fef3c7;
+    color: #78350f;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.mshop-campaign-page__status {
+    max-width: 40rem;
+    margin: 2rem auto;
+    text-align: center;
+}
+
+.mshop-campaign-page__hero {
+    margin-bottom: 2rem;
+}
+
+.mshop-campaign-page__badge {
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .5rem;
+}
+
+.mshop-campaign-page__summary {
+    max-width: 65ch;
+    font-size: 1.1rem;
+}
+
+.mshop-campaign-page__offer {
+    font-weight: 600;
+}
+
+.mshop-campaign-page__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 700px) {
+    .mshop-campaign--with-image {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

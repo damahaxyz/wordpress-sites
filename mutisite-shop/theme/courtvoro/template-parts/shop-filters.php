@@ -22,7 +22,7 @@ $filter_count = array_sum( array_map( 'count', $args['selected'] ) );
 		<?php wc_query_string_form_fields( $query_args ); ?>
 		<div class="hv-filter-fields">
 		<?php foreach ( $args['groups'] as $key => $group ) : ?>
-			<details class="hv-filter-group"<?php if ( 'category' !== $key || isset( $args['selected'][ $key ] ) ) : ?> open<?php endif; ?>>
+			<details class="hv-filter-group"<?php if ( ( $group['open'] ?? ! in_array( $key, array( 'category', 'player' ), true ) ) || isset( $args['selected'][ $key ] ) ) : ?> open<?php endif; ?>>
 				<summary>
 					<?php echo esc_html( $group['label'] ); ?>
 					<?php if ( isset( $args['selected'][ $key ] ) ) : ?>

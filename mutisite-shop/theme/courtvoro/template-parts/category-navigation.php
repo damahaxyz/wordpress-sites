@@ -8,6 +8,19 @@ $current_term = is_product_category() ? (int) get_queried_object_id() : 0;
 ?>
 <ul id="<?php echo esc_attr( $menu_id ); ?>" class="hv-category-menu">
 	<?php foreach ( $args['categories'] as $branch ) : ?>
+		<?php if ( isset( $branch['panel'] ) ) : ?>
+			<li<?php if ( $branch['current'] ) : ?> class="hv-category-current"<?php endif; ?>>
+				<?php if ( $branch['panel'] ) : ?>
+					<details class="hv-category-disclosure hv-category-disclosure--shop" name="<?php echo esc_attr( $menu_id ); ?>-categories">
+						<summary class="hv-category-trigger"><?php echo esc_html( $branch['label'] ); ?></summary>
+						<?php get_template_part( 'template-parts/shop-navigation-panel', null, $branch + array( 'mobile' => 'hv-menu-mobile' === $menu_id ) ); ?>
+					</details>
+				<?php else : ?>
+					<a class="hv-category-trigger" href="<?php echo esc_url( $branch['url'] ); ?>"<?php if ( $branch['current'] ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $branch['label'] ); ?></a>
+				<?php endif; ?>
+			</li>
+			<?php continue; ?>
+		<?php endif; ?>
 		<?php
 		$parent = $branch['term'];
 		if ( ! $parent instanceof WP_Term ) {

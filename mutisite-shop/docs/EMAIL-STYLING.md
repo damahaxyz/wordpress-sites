@@ -14,7 +14,7 @@ CourtVoro 当前邮件方案见 [CourtVoro Email Style](../plugin/courtvoro-emai
 
 ```bash
 SITE='http://www.brandx.local'
-./scripts/wp.sh --url="$SITE" eval '
+./scripts-ai/wp.sh --url="$SITE" eval '
 $features = \Automattic\WooCommerce\Utilities\FeaturesUtil::class;
 foreach (["email_improvements", "block_email_editor"] as $feature) {
     printf("%s=%s\n", $feature, $features::feature_is_enabled($feature) ? "on" : "off");

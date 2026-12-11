@@ -10,13 +10,13 @@ function courtvoro_is_catalog(): bool {
 function courtvoro_local_shop_attributes(): array {
 	global $wpdb;
 	$cache_group = 'courtvoro_shop';
-	$cache_key = 'attributes:v2:' . wp_cache_get_last_changed( 'posts' ) . ':' . wp_cache_get_last_changed( $cache_group );
+	$cache_key = 'attributes:v3:' . wp_cache_get_last_changed( 'posts' ) . ':' . wp_cache_get_last_changed( $cache_group );
 	$index = wp_cache_get( $cache_key, $cache_group );
 	if ( is_array( $index ) ) {
 		return $index;
 	}
 
-	$index = array( 'size' => array(), 'audience' => array(), 'edition' => array(), 'season' => array() );
+	$index = array( 'size' => array(), 'audience' => array(), 'edition' => array(), 'season' => array(), 'player' => array() );
 	// Product-specific attributes are stored as a delimited value inside serialized metadata.
 	$rows = $wpdb->get_results( "SELECT p.ID, m.meta_value FROM {$wpdb->posts} p
 		INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_product_attributes'
@@ -59,7 +59,8 @@ add_action( 'deleted_post_meta', 'courtvoro_invalidate_shop_attributes', 10, 3 )
 
 function courtvoro_shop_filter_groups(): array {
 	static $groups_by_site = array();
-	$site_id = get_current_blog_id() . ( is_product_category() ? ':category' : ':shop' );
+	$category = is_product_category() ? get_queried_object() : null;
+	$site_id = get_current_blog_id() . ':' . ( $category instanceof WP_Term ? $category->term_id : 'shop' );
 	if ( isset( $groups_by_site[ $site_id ] ) ) {
 		return $groups_by_site[ $site_id ];
 	}
@@ -83,14 +84,29 @@ function courtvoro_shop_filter_groups(): array {
 	}
 
 	$labels = array( 'size' => __( 'Size', 'courtvoro' ), 'audience' => __( 'Audience', 'courtvoro' ), 'edition' => __( 'Edition', 'courtvoro' ), 'season' => __( 'Season', 'courtvoro' ) );
+	$archive_type = $category instanceof WP_Term ? courtvoro_category_archive_type( $category ) : '';
+	if ( 'team' === $archive_type ) {
+		$labels['player'] = __( 'Player', 'courtvoro' );
+	}
 	$size_order = array_flip( array( 'xxs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl' ) );
-	foreach ( courtvoro_local_shop_attributes() as $key => $options ) {
+	foreach ( array_intersect_key( courtvoro_local_shop_attributes(), $labels ) as $key => $options ) {
 		$taxonomy = wc_attribute_taxonomy_name( $key );
 		if ( taxonomy_exists( $taxonomy ) ) {
 			$terms = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => true ) );
 			foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
 				$options[ $term->slug ]['label'] = $term->name;
 				$options[ $term->slug ]['term'] = $term->term_id;
+			}
+		}
+		if ( 'player' === $key ) {
+			$team_ids = courtvoro_archive_product_ids( $category );
+			foreach ( $options as $slug => $option ) {
+				$matching = array_intersect_key( $team_ids, courtvoro_attribute_product_ids( $key, array( $option ) ) );
+				if ( ! $matching || preg_match( '/^(?:custom(?:-|$)|none$|n-a$)/', $slug ) ) {
+					unset( $options[ $slug ] );
+					continue;
+				}
+				$options[ $slug ] = array( 'label' => $option['label'], 'products' => $matching );
 			}
 		}
 		if ( 'size' === $key ) {
@@ -105,8 +121,26 @@ function courtvoro_shop_filter_groups(): array {
 			$groups[ $key ] = array( 'label' => $labels[ $key ], 'options' => $options );
 		}
 	}
-	if ( is_product_category() ) {
+	if ( $category instanceof WP_Term ) {
+		$custom = $groups['category']['options']['custom-jerseys'] ?? null;
 		unset( $groups['category'] );
+		if ( in_array( $archive_type, array( 'division', 'custom' ), true ) ) {
+			$options = array();
+			foreach ( courtvoro_archive_teams( $category ) as $team ) {
+				$options[ $team['slug'] ] = array( 'label' => $team['name'], 'terms' => $team['ids'] );
+			}
+			if ( $options ) {
+				$groups = array( 'category' => array( 'label' => __( 'Team', 'courtvoro' ), 'options' => $options, 'open' => 'division' === $archive_type ) ) + $groups;
+			}
+		} elseif ( 'team' === $archive_type ) {
+			if ( $custom ) {
+				$groups['category'] = array( 'label' => __( 'Collection', 'courtvoro' ), 'options' => array( 'custom-jerseys' => $custom ) );
+			}
+			$options = courtvoro_archive_product_types( $category );
+			if ( count( $options ) > 1 ) {
+				$groups = array( 'product-kind' => array( 'label' => __( 'Product type', 'courtvoro' ), 'options' => $options ) ) + $groups;
+			}
+		}
 	}
 	$groups_by_site[ $site_id ] = $groups;
 	return $groups;
@@ -131,10 +165,13 @@ function courtvoro_filter_shop_query( WP_Query $query ): void {
 	}
 	$selected = courtvoro_selected_shop_filters( courtvoro_shop_filter_groups() );
 	if ( isset( $selected['category'] ) ) {
+		$categories = array_merge( ...array_column( $selected['category'], 'terms' ) );
 		$query->set( 'tax_query', array(
 			'relation' => 'AND',
 			(array) $query->get( 'tax_query' ),
-			array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => array_keys( $selected['category'] ) ),
+			$categories
+				? array( 'taxonomy' => 'product_cat', 'terms' => $categories )
+				: array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => array_keys( $selected['category'] ) ),
 		) );
 		unset( $selected['category'] );
 	}
@@ -144,22 +181,108 @@ function courtvoro_filter_shop_query( WP_Query $query ): void {
 
 	$product_ids = array_fill_keys( (array) $query->get( 'post__in', array() ), true ) ?: null;
 	foreach ( $selected as $key => $options ) {
-		$matches = array();
-		foreach ( $options as $option ) {
-			$matches += $option['products'] ?? array();
-		}
-		$term_ids = array_column( $options, 'term' );
-		if ( $term_ids ) {
-			$objects = get_objects_in_term( $term_ids, wc_attribute_taxonomy_name( $key ) );
-			if ( ! is_wp_error( $objects ) ) {
-				$matches += array_fill_keys( $objects, true );
-			}
-		}
+		$matches = courtvoro_attribute_product_ids( $key, $options );
 		$product_ids = null === $product_ids ? $matches : array_intersect_key( $product_ids, $matches );
 	}
 	$query->set( 'post__in', array_values( array_diff( array_keys( $product_ids ), (array) $query->get( 'post__not_in' ) ) ) ?: array( 0 ) );
 }
 add_action( 'woocommerce_product_query', 'courtvoro_filter_shop_query' );
+
+/** Combine the product-specific and global WooCommerce values for a facet. */
+function courtvoro_attribute_product_ids( string $key, array $options ): array {
+	$matches = array();
+	foreach ( $options as $option ) {
+		$matches += $option['products'] ?? array();
+	}
+	$term_ids = array_column( $options, 'term' );
+	if ( $term_ids ) {
+		$objects = get_objects_in_term( $term_ids, wc_attribute_taxonomy_name( $key ) );
+		if ( ! is_wp_error( $objects ) ) {
+			$matches += array_fill_keys( $objects, true );
+		}
+	}
+	return $matches;
+}
+
+function courtvoro_collection_options(): array {
+	return array(
+		'city'   => array( 'group' => 'edition', 'slugs' => array( 'city-edition' ), 'label' => __( 'City Edition', 'courtvoro' ), 'description' => __( 'Designs inspired by each team’s city.', 'courtvoro' ) ),
+		'retro'  => array( 'group' => 'edition', 'slugs' => array( 'hardwood-classics', 'retro' ), 'label' => __( 'Retro Jerseys', 'courtvoro' ), 'description' => __( 'Hardwood Classics and throwback looks.', 'courtvoro' ) ),
+		'youth'  => array( 'group' => 'audience', 'slugs' => array( 'youth' ), 'label' => __( 'Youth Jerseys', 'courtvoro' ), 'description' => __( 'Jerseys sized for young fans.', 'courtvoro' ) ),
+		'custom' => array( 'group' => 'category', 'slugs' => array( 'custom-jerseys' ), 'label' => __( 'Custom Jerseys', 'courtvoro' ), 'description' => __( 'Add your details to a supported style.', 'courtvoro' ) ),
+	);
+}
+
+function courtvoro_collection_product_ids( string $group, array $options ): array {
+	if ( 'category' !== $group ) {
+		return courtvoro_attribute_product_ids( $group, $options );
+	}
+	$term = get_term_by( 'slug', 'custom-jerseys', 'product_cat' );
+	if ( ! $term ) {
+		return array();
+	}
+	$descendants = get_term_children( $term->term_id, 'product_cat' );
+	$ids = get_objects_in_term( array_merge( array( $term->term_id ), is_wp_error( $descendants ) ? array() : $descendants ), 'product_cat' );
+	return is_wp_error( $ids ) ? array() : array_fill_keys( $ids, true );
+}
+
+/** Published catalogue products. The homepage also requires stock even when the shop displays sold-out items. */
+function courtvoro_browse_product_ids( array $tax_query = array(), bool $in_stock = false ): array {
+	$visibility = wc_get_product_visibility_term_ids();
+	$exclude = array( $visibility['exclude-from-catalog'] );
+	if ( $in_stock || 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
+		$exclude[] = $visibility['outofstock'];
+	}
+	$tax_query[] = array( 'taxonomy' => 'product_visibility', 'terms' => $exclude, 'operator' => 'NOT IN' );
+	return get_posts( array(
+		'post_type'      => 'product',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'orderby'        => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		'tax_query'      => $tax_query,
+	) );
+}
+
+/** Reuse the catalogue's actual filter values for shortcuts in every storefront surface. */
+function courtvoro_collection_links( ?WP_Term $team = null ): array {
+	if ( ! function_exists( 'wc_get_page_id' ) || wc_get_page_id( 'shop' ) <= 0 ) {
+		return array();
+	}
+	$base = $team ? get_term_link( $team ) : wc_get_page_permalink( 'shop' );
+	if ( is_wp_error( $base ) ) {
+		return array();
+	}
+	$team_ids = $team ? courtvoro_archive_product_ids( $team, true ) : array();
+	$groups = courtvoro_shop_filter_groups();
+	$links = array();
+	foreach ( courtvoro_collection_options() as $key => $collection ) {
+		$group = $collection['group'];
+		// Global navigation is rendered on category pages too, where the sidebar hides unrelated categories.
+		if ( 'custom' === $key && ! $team ) {
+			$term = get_term_by( 'slug', 'custom-jerseys', 'product_cat' );
+			if ( $term && $term->count ) {
+				$links[ $key ] = $collection + array( 'url' => courtvoro_custom_category_url() );
+			}
+			continue;
+		}
+		$options = $groups[ $group ]['options'] ?? array();
+		$slugs = array_values( array_intersect( $collection['slugs'], array_keys( $options ) ) );
+		$matches = array_intersect_key( $options, array_fill_keys( $slugs, true ) );
+		$products = $team && $matches ? array_intersect_key( $team_ids, courtvoro_collection_product_ids( $group, $matches ) ) : array();
+		if ( ! $matches || ( $team && ! $products ) ) {
+			continue;
+		}
+		// Use the existing single-facet public landing pages for store-wide shortcuts.
+		$links[ $key ] = $collection + array(
+			'url' => add_query_arg( array( 'cv_filter' => array( $group => $team ? $slugs : array_slice( $slugs, 0, 1 ) ) ), $base ) . ( $team ? '#hv-catalog-products' : '' ),
+		);
+		if ( $team ) {
+			$links[ $key ]['products'] = $products;
+		}
+	}
+	return $links;
+}
 
 function courtvoro_catalog_url(): string {
 	if ( is_product_category() ) {
@@ -222,6 +345,7 @@ add_action( 'woocommerce_shop_loop_header', 'courtvoro_open_shop_catalog', 20 );
 function courtvoro_close_shop_catalog(): void {
 	if ( courtvoro_is_catalog() ) {
 		echo '</div></div>';
+		courtvoro_render_shop_collection_guide();
 	}
 }
 add_action( 'woocommerce_after_main_content', 'courtvoro_close_shop_catalog', 5 );
@@ -272,5 +396,16 @@ function courtvoro_catalog_ordering(): void {
 }
 
 function courtvoro_shop_accessible_title(): void {
-	echo '<h1 class="screen-reader-text">' . esc_html( woocommerce_page_title( false ) ) . '</h1>';
+	if ( is_search() ) {
+		echo '<h1 class="screen-reader-text">' . esc_html( courtvoro_shop_heading() ) . '</h1>';
+		return;
+	}
+
+	$banner = courtvoro_current_shop_collection() ?: array(
+		'heading' => __( 'NBA Basketball Jerseys', 'courtvoro' ),
+		'intro'   => __( 'Browse basketball jerseys by team, edition, season and size.', 'courtvoro' ),
+		'tone'    => 'rust',
+		'art'     => 'collection-banners/all-jerseys.webp',
+	);
+	get_template_part( 'template-parts/shop-collection-banner', null, $banner );
 }

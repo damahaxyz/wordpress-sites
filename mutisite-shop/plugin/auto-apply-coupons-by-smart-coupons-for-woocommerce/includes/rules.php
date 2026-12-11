@@ -32,15 +32,35 @@ function sa_aacscwc_migrate_promotions(): void {
 	sa_aacscwc_offers_changed();
 }
 add_action( 'init', 'sa_aacscwc_migrate_promotions', 20 );
-/** Only explicitly selected public percentage coupons may be automatically applied/displayed. */
+/**
+ * Only explicitly selected public percentage coupons that are currently active
+ * (including recurring annual schedule windows) may be automatically applied/displayed.
+ * When multiple priority tiers are active simultaneously, only the highest active
+ * priority group is returned so seasonal promotions cleanly override evergreen tiers.
+ */
 function sa_aacscwc_promotion_coupons(): array {
 	if ( 'yes' !== get_option( 'woocommerce_enable_coupons', 'yes' ) ) { return array(); }
-	$coupons = array();
+	$by_priority = array();
 	foreach ( sa_aacscwc_configured_coupon_ids() as $id ) {
 		$coupon = new WC_Coupon( $id ); $expiry = $coupon->get_date_expires();
 		if ( ! $coupon->get_id() || 'publish' !== $coupon->get_status() || 'percent' !== $coupon->get_discount_type() || $coupon->get_amount() <= 0 || $coupon->get_amount() > 100 || ( $expiry && $expiry->getTimestamp() < time() ) || ( $coupon->get_usage_limit() && $coupon->get_usage_count() >= $coupon->get_usage_limit() ) ) { continue; }
-		$coupons[] = $coupon;
+		if ( function_exists( 'sa_aacscwc_coupon_is_scheduled_active' ) && ! sa_aacscwc_coupon_is_scheduled_active( $coupon ) ) { continue; }
+		$prio = function_exists( 'sa_aacscwc_coupon_priority' ) ? sa_aacscwc_coupon_priority( $coupon ) : 0;
+		$by_priority[$prio][] = $coupon;
 	}
+	if ( ! $by_priority ) { return array(); }
+	krsort( $by_priority, SORT_NUMERIC );
+	$coupons = reset( $by_priority );
 	usort( $coupons, static fn( $a, $b ) => ( (float) $a->get_minimum_amount() <=> (float) $b->get_minimum_amount() ) ?: ( $a->get_id() <=> $b->get_id() ) );
 	return $coupons;
+}
+
+function sa_aacscwc_active_priority(): int {
+	$active = sa_aacscwc_promotion_coupons();
+	if ( ! $active || ! function_exists( 'sa_aacscwc_coupon_priority' ) ) { return 0; }
+	return sa_aacscwc_coupon_priority( $active[0] );
+}
+
+function sa_aacscwc_is_seasonal_promotion_active(): bool {
+	return sa_aacscwc_active_priority() > 0;
 }

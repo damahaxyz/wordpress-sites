@@ -1,0 +1,355 @@
+.mshop-admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.mshop-section {
+    padding: 14px 16px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.mshop-section h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #1d2327;
+}
+
+.mshop-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.mshop-field {
+    margin-bottom: 10px;
+}
+
+.mshop-field label {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.mshop-field input.regular-text,
+.mshop-field select {
+    width: 100%;
+    max-width: 100%;
+}
+
+.mshop-checkbox-row {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.mshop-mode-toggle {
+    display: flex;
+    gap: 20px;
+    margin: 8px 0 12px;
+}
+
+.mshop-date-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid #e2e4e7;
+    border-radius: 4px;
+    background: #fafafa;
+}
+
+.mshop-date-row legend {
+    padding: 0 4px;
+}
+
+.mshop-schedule-summary {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-left: 4px solid #2271b1;
+    background: #f0f6fc;
+    font-size: 13px;
+}
+
+.mshop-ref-tz {
+    color: #50575e;
+    margin-left: 6px;
+}
+
+.mshop-overlap-warning {
+    margin-top: 6px;
+    color: #9a3412;
+    font-weight: 600;
+}
+
+.mshop-code-area {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.mshop-landing-editor-toolbar,
+.mshop-landing-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.mshop-landing-editor-toolbar {
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.mshop-landing-editor-actions [hidden] {
+    display: none;
+}
+
+.mshop-landing-editor-toolbar label,
+.mshop-landing-editor .CodeMirror {
+    margin: 0;
+}
+
+.mshop-landing-editor .CodeMirror {
+    height: clamp(320px, 55vh, 600px);
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.mshop-landing-editor .CodeMirror-focused {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+}
+
+.mshop-details {
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fafafa;
+}
+
+.mshop-details summary {
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+.mshop-details-body {
+    padding: 12px 14px;
+    border-top: 1px solid #e2e4e7;
+    background: #fff;
+}
+
+.mshop-campaign-media-preview img {
+    display: block;
+    max-width: 240px;
+    height: auto;
+    margin: 6px 0;
+    border-radius: 4px;
+    border: 1px solid #dcdcde;
+}
+
+.mshop-media-actions {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0 0;
+}
+
+.mshop-preview-bar {
+    display: flex;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+/* Product AJAX Picker */
+.mshop-product-picker {
+    position: relative;
+}
+
+.mshop-product-results {
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #8c8f94;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+}
+
+.mshop-product-option {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-bottom: 1px solid #f0f0f1;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mshop-product-option:hover {
+    background: #f0f6fc;
+}
+
+.mshop-product-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mshop-product-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f0f6fc;
+    border: 1px solid #c3dafe;
+    font-size: 12px;
+}
+
+.mshop-chip-remove {
+    border: 0;
+    background: transparent;
+    color: #50575e;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+/* Pills in list table */
+.mshop-pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.mshop-pill--annual {
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.mshop-pill--html {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* 12-Month Timeline */
+.mshop-timeline-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mshop-timeline {
+    margin: 14px 0 20px;
+    border: 1px solid #dcdcde;
+    background: #fff;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.mshop-timeline-header,
+.mshop-timeline-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.mshop-timeline-header {
+    background: #f6f7f7;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.mshop-timeline-label {
+    padding: 8px 12px;
+    border-right: 1px solid #e2e4e7;
+    overflow: hidden;
+}
+
+.mshop-timeline-label small {
+    display: block;
+    color: #646970;
+}
+
+.mshop-timeline-months {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+}
+
+.mshop-timeline-months span {
+    padding: 8px 4px;
+    text-align: center;
+    border-right: 1px solid #e2e4e7;
+}
+
+.mshop-timeline-track {
+    position: relative;
+    height: 36px;
+    background-image: repeating-linear-gradient(
+        to right,
+        transparent,
+        transparent calc(100% / 12 - 1px),
+        #f0f0f1 calc(100% / 12 - 1px),
+        #f0f0f1 calc(100% / 12)
+    );
+}
+
+.mshop-timeline-bar {
+    position: absolute;
+    top: 6px;
+    height: 24px;
+    line-height: 24px;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+
+.mshop-timeline-bar:hover {
+    color: #fff;
+    opacity: .9;
+}
+
+.mshop-timeline-bar--active { background: #16a34a; }
+.mshop-timeline-bar--upcoming { background: #2563eb; }
+.mshop-timeline-bar--ended { background: #9ca3af; }
+.mshop-timeline-bar--paused { background: #d97706; }
+.mshop-timeline-bar--draft { background: #64748b; border: 1px dashed #cbd5e1; }
+
+.mshop-timeline-empty {
+    padding: 20px;
+    margin: 0;
+    color: #646970;
+}
+
+@media (max-width: 960px) {
+    .mshop-grid-2 {
+        grid-template-columns: 1fr;
+    }
+    .mshop-timeline-header,
+    .mshop-timeline-row {
+        grid-template-columns: 150px minmax(0, 1fr);
+    }
+}

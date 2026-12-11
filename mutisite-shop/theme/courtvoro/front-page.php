@@ -6,85 +6,93 @@ if ( is_page() && ( post_password_required() || ( function_exists( 'is_woocommer
 
 get_header();
 $shop_url = function_exists( 'wc_get_page_permalink' ) && wc_get_page_id( 'shop' ) > 0 ? wc_get_page_permalink( 'shop' ) : '';
-$offers = function_exists( 'mutisite_offer_cards' ) ? mutisite_offer_cards() : array();
+$offers = courtvoro_home_offers();
+$offer_note = $offers && function_exists( 'sa_aacscwc_offer_note' ) ? sa_aacscwc_offer_note() : '';
+$campaigns = courtvoro_home_campaigns();
+$teams = $shop_url ? courtvoro_home_teams() : array();
+$collections = courtvoro_collection_links();
+$custom_url = isset( $collections['custom'] ) || courtvoro_custom_service_page() ? courtvoro_custom_service_url() : '';
 ?>
 <main id="hv-main" class="hv-home" tabindex="-1">
-	<section class="hv-hero" aria-labelledby="hv-hero-title">
-		<div class="hv-shell hv-hero-layout">
-			<div class="hv-hero-copy">
-				<p class="hv-kicker"><?php esc_html_e( 'FOR THE LOVE OF THE GAME', 'courtvoro' ); ?></p>
-				<h1 id="hv-hero-title"><?php esc_html_e( 'Your team. Your jersey.', 'courtvoro' ); ?></h1>
-				<p class="hv-hero-description"><?php esc_html_e( 'Basketball jerseys for every kind of fan. Discover team colors, throwback favorites and a jersey to make your own.', 'courtvoro' ); ?></p>
-				<?php if ( $shop_url ) : ?>
-					<div class="hv-hero-actions">
-						<a class="hv-button" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'Shop all jerseys', 'courtvoro' ); ?> <span aria-hidden="true">&rarr;</span></a>
-						<a class="hv-hero-team-link" href="#shop-by-team"><?php esc_html_e( 'Find your team', 'courtvoro' ); ?></a>
-					</div>
-				<?php endif; ?>
-			</div>
-			<div class="hv-hero-media">
-				<img src="<?php echo esc_url( get_theme_file_uri( 'assets/courtside-jersey.webp' ) ); ?>" alt="<?php esc_attr_e( 'Orange basketball jersey hanging above an indoor court', 'courtvoro' ); ?>" width="1536" height="1024" fetchpriority="high" decoding="async">
-			</div>
-		</div>
-	</section>
+	<?php
+	get_template_part( 'template-parts/home-hero', null, array(
+		'offers'     => $offers,
+		'offer_note' => $offer_note,
+		'shop_url'   => $shop_url,
+		'has_teams'  => (bool) $teams,
+		'custom_url' => $custom_url,
+	) );
+	?>
+	<?php get_template_part( 'template-parts/home-assurance' ); ?>
 
-	<?php if ( $offers ) : ?>
-	<section class="hv-shell hv-home-offers" aria-labelledby="hv-offers-title">
-		<div class="hv-offers-heading">
-			<p class="hv-kicker"><?php esc_html_e( 'MORE JERSEYS. MORE VALUE.', 'courtvoro' ); ?></p>
-			<h2 id="hv-offers-title"><?php esc_html_e( 'Gear up. Save more.', 'courtvoro' ); ?></h2>
-		</div>
-		<ul class="hv-offer-grid" style="--cv-offer-count: <?php echo esc_attr( min( 3, count( $offers ) ) ); ?>">
-			<?php foreach ( $offers as $offer_index => $offer ) : ?>
-			<li><span class="hv-offer-label"><?php echo 'shipping' === $offer['kind'] ? esc_html__( 'A LITTLE EXTRA, ON US', 'courtvoro' ) : ( $offer_index > 1 ? esc_html__( 'THE BIGGER THE HAUL', 'courtvoro' ) : esc_html__( 'BUILD YOUR LINEUP', 'courtvoro' ) ); ?></span><strong><?php echo esc_html( $offer['title'] ); ?></strong><span><?php echo esc_html( $offer['detail'] ); ?></span></li>
-			<?php endforeach; ?>
-		</ul>
-		<p class="hv-offer-note"><?php echo esc_html( mutisite_offer_note() ); ?></p>
-	</section>
+	<?php if ( $teams ) : ?>
+		<?php get_template_part( 'template-parts/home-teams', null, array( 'teams' => $teams ) ); ?>
 	<?php endif; ?>
 
-	<section class="hv-shell hv-home-assurance" aria-label="<?php esc_attr_e( 'Shop with confidence', 'courtvoro' ); ?>">
-		<ul>
-			<li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 10a11 11 0 1 1-3 9M8 4v7H1"/><path d="m11 16 4 4 7-8"/></svg><span><?php esc_html_e( '30-Day Hassle-Free Returns', 'courtvoro' ); ?></span></li>
-			<li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m16 2 11 5v8c0 7-6 12-11 15C11 27 5 22 5 15V7Z"/><path d="m10 15 4 4 8-8"/></svg><span><?php esc_html_e( '365-Day Quality Warranty', 'courtvoro' ); ?></span></li>
-			<li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="13" width="22" height="16" rx="3"/><path d="M10 13V8a6 6 0 0 1 12 0v5M16 19v5"/></svg><span><?php esc_html_e( '100% Encrypted Payment', 'courtvoro' ); ?></span></li>
-		</ul>
-	</section>
+	<?php if ( $collections ) : ?>
+		<section id="shop-by-collection" class="hv-shell hv-section hv-home-collections" aria-label="<?php esc_attr_e( 'Shop by Collection', 'courtvoro' ); ?>">
+			<ul>
+				<?php
+				$images = array(
+					'city'   => 'city-edition',
+					'retro'  => 'retro-jerseys',
+					'youth'  => 'youth-jerseys',
+					'custom' => 'custom-jerseys',
+				);
+				foreach ( $collections as $key => $link ) :
+					?>
+					<li><a href="<?php echo esc_url( $link['url'] ); ?>">
+						<?php if ( isset( $images[ $key ] ) ) : ?>
+							<img src="<?php echo esc_url( get_theme_file_uri( 'assets/home-visuals/' . $images[ $key ] . '.webp' ) ); ?>" alt="" width="720" height="1080" loading="lazy" decoding="async">
+						<?php endif; ?>
+						<span class="hv-collection-copy"><strong><?php echo esc_html( $link['label'] ); ?></strong><span><?php echo esc_html( $link['description'] ); ?></span></span>
+						<span aria-hidden="true" class="hv-collection-arrow">&rarr;</span>
+					</a></li>
+				<?php endforeach; ?>
+			</ul>
+		</section>
+	<?php endif; ?>
 
 	<?php if ( $shop_url ) : ?>
-		<section id="new-arrivals" class="hv-shell hv-section hv-arrivals" aria-labelledby="hv-arrivals-title">
-			<div class="hv-section-heading">
-				<div><p class="hv-kicker"><?php esc_html_e( 'FRESH IN THE ROTATION', 'courtvoro' ); ?></p><h2 id="hv-arrivals-title"><?php esc_html_e( 'New arrivals', 'courtvoro' ); ?></h2></div>
-				<a class="hv-text-link" href="<?php echo esc_url( add_query_arg( 'orderby', 'date', $shop_url ) ); ?>"><?php esc_html_e( 'Explore new arrivals', 'courtvoro' ); ?> <span aria-hidden="true">&rarr;</span></a>
-			</div>
-			<?php if ( wc_notice_count() ) { woocommerce_output_all_notices(); } ?>
-			<?php courtvoro_home_products( 'date' ); ?>
-		</section>
-
-		<section id="best-sellers" class="hv-shell hv-section hv-bestsellers" aria-labelledby="hv-bestsellers-title">
-			<div class="hv-section-heading">
-				<div><p class="hv-kicker"><?php esc_html_e( 'FIND YOUR NEXT FAVORITE', 'courtvoro' ); ?></p><h2 id="hv-bestsellers-title"><?php esc_html_e( 'Best sellers', 'courtvoro' ); ?></h2></div>
-				<a class="hv-text-link" href="<?php echo esc_url( add_query_arg( 'orderby', 'popularity', $shop_url ) ); ?>"><?php esc_html_e( 'Shop best sellers', 'courtvoro' ); ?> <span aria-hidden="true">&rarr;</span></a>
-			</div>
-			<?php courtvoro_home_products( 'popularity' ); ?>
-		</section>
-
-		<?php $teams = courtvoro_home_teams(); ?>
-		<?php if ( $teams ) : ?>
-			<section id="shop-by-team" class="hv-home-teams" aria-labelledby="hv-teams-title">
-				<div class="hv-shell hv-section">
-					<div class="hv-section-heading"><div><p class="hv-kicker"><?php esc_html_e( 'REP YOUR COLORS', 'courtvoro' ); ?></p><h2 id="hv-teams-title"><?php esc_html_e( 'One game. Every team.', 'courtvoro' ); ?></h2></div><p class="hv-section-intro"><?php esc_html_e( 'Find your team. Wear your pride.', 'courtvoro' ); ?></p></div>
-					<ul class="hv-home-team-grid">
-						<?php foreach ( $teams as $team ) : ?>
-							<li><a href="<?php echo esc_url( $team['url'] ); ?>">
-								<?php echo wp_get_attachment_image( $team['image_id'], 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
-								<span><?php echo esc_html( $team['name'] ); ?></span>
-							</a></li>
-						<?php endforeach; ?>
-					</ul>
+		<?php
+		$arrivals = courtvoro_home_new_arrivals();
+		$featured_ids = courtvoro_home_featured_ids( $arrivals['ids'], $teams );
+		$featured = $featured_ids ? courtvoro_home_product_cards( '[products ids="' . implode( ',', $featured_ids ) . '" columns="4" orderby="post__in"]' ) : '';
+		if ( wc_notice_count() ) {
+			echo '<div class="hv-shell">';
+			woocommerce_output_all_notices();
+			echo '</div>';
+		}
+		?>
+		<?php if ( $featured ) : ?>
+			<section id="featured-jerseys" class="hv-shell hv-section" aria-labelledby="hv-featured-title">
+				<div class="hv-section-heading"><h2 id="hv-featured-title"><?php esc_html_e( 'Featured Jerseys', 'courtvoro' ); ?></h2>
+					<a class="hv-text-link" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'Shop all jerseys', 'courtvoro' ); ?> <span aria-hidden="true">&rarr;</span></a>
 				</div>
+				<?php echo $featured; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native WooCommerce output. ?>
 			</section>
 		<?php endif; ?>
+
+		<?php if ( $arrivals['html'] ) : ?>
+			<section id="new-arrivals" class="hv-shell hv-section" aria-labelledby="hv-arrivals-title">
+				<div class="hv-section-heading"><h2 id="hv-arrivals-title"><?php esc_html_e( 'New Arrivals', 'courtvoro' ); ?></h2>
+					<a class="hv-text-link" href="<?php echo esc_url( add_query_arg( 'orderby', 'date', $shop_url ) ); ?>"><?php esc_html_e( 'Explore new arrivals', 'courtvoro' ); ?> <span aria-hidden="true">&rarr;</span></a>
+				</div>
+				<?php echo $arrivals['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Native WooCommerce output. ?>
+			</section>
+		<?php endif; ?>
+		<?php get_template_part( 'template-parts/home-custom-jerseys' ); ?>
+	<?php endif; ?>
+
+	<?php if ( $campaigns ) : ?>
+		<?php
+		get_template_part( 'template-parts/home-campaigns', null, array(
+			'campaigns' => $campaigns,
+			'offers'    => $offers,
+			'note'      => $offer_note,
+			'shop_url'  => $shop_url,
+		) );
+		?>
 	<?php endif; ?>
 
 	<section id="our-story" class="hv-shell hv-section hv-home-story" aria-labelledby="hv-story-title">

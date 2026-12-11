@@ -5,15 +5,21 @@ defined( 'ABSPATH' ) || exit;
 
 require_once get_theme_file_path( 'inc/shop-filters.php' );
 require_once get_theme_file_path( 'inc/category-navigation.php' );
+require_once get_theme_file_path( 'inc/category-archives.php' );
+require_once get_theme_file_path( 'inc/team-landing-pages.php' );
 require_once get_theme_file_path( 'inc/homepage.php' );
 require_once get_theme_file_path( 'inc/product-page.php' );
 require_once get_theme_file_path( 'inc/notices.php' );
 require_once get_theme_file_path( 'inc/cart.php' );
 require_once get_theme_file_path( 'inc/checkout.php' );
+require_once get_theme_file_path( 'inc/transaction-offers.php' );
 require_once get_theme_file_path( 'inc/account.php' );
 require_once get_theme_file_path( 'inc/footer.php' );
 require_once get_theme_file_path( 'inc/faq.php' );
 require_once get_theme_file_path( 'inc/custom-jerseys.php' );
+require_once get_theme_file_path( 'inc/email-appearance.php' );
+require_once get_theme_file_path( 'inc/seo.php' );
+require_once get_theme_file_path( 'inc/shop-collections.php' );
 
 function hoopvibe_setup(): void {
 	load_theme_textdomain( 'courtvoro', get_template_directory() . '/languages' );
@@ -26,6 +32,7 @@ function hoopvibe_setup(): void {
 	add_theme_support( 'wc-product-gallery-zoom' );
 	add_theme_support( 'wc-product-gallery-lightbox' );
 	add_theme_support( 'wc-product-gallery-slider' );
+	add_theme_support( 'mutisite-campaign', array( 'scope' => 'home', 'slots' => array( 'campaigns' ) ) );
 	register_nav_menus( array(
 		'primary' => __( 'Primary menu', 'courtvoro' ),
 		'footer'  => __( 'Footer menu', 'courtvoro' ),
@@ -42,6 +49,16 @@ function hoopvibe_enqueue_styles(): void {
 	wp_enqueue_style( 'courtvoro-footer', get_theme_file_uri( 'assets/footer.css' ), array( 'hoopvibe' ), $footer_version );
 	if ( is_front_page() ) {
 		wp_enqueue_style( 'courtvoro-homepage', get_theme_file_uri( 'assets/homepage.css' ), array( 'hoopvibe' ), $version );
+		if ( courtvoro_home_offers() ) {
+			wp_enqueue_script( 'courtvoro-home-hero', get_theme_file_uri( 'assets/home-hero.js' ), array(), $version, true );
+		}
+	}
+	if ( is_singular( 'mshop_campaign' ) ) {
+		wp_enqueue_style( 'courtvoro-campaign-editorial', get_theme_file_uri( 'assets/campaign-editorial.css' ), array( 'hoopvibe' ), $version );
+		remove_action( 'woocommerce_shop_loop_item_title', 'woocommerce_template_loop_product_title', 10 );
+		add_action( 'woocommerce_shop_loop_item_title', static function (): void {
+			echo '<h3 class="woocommerce-loop-product__title">' . esc_html( get_the_title() ) . '</h3>';
+		}, 10 );
 	}
 	if ( is_page_template( 'page-templates/about-us.php' ) ) {
 		wp_enqueue_style( 'courtvoro-about-us', get_theme_file_uri( 'assets/about-us.css' ), array( 'hoopvibe' ), $version );

@@ -1,0 +1,19 @@
+.hv-entry-content .cv-transaction-offers {
+    margin-block: 10px;
+    color: var(--hv-muted);
+    font-size: .8rem;
+    line-height: 1.45;
+    text-align: start;
+}
+
+.hv-entry-content .cv-transaction-offers p {
+    margin: 0;
+}
+
+.hv-entry-content .cv-transaction-offers p + p {
+    margin-top: 2px;
+}
+
+.woocommerce table.shop_table_responsive .cv-transaction-offers-row td::before {
+    content: none;
+}

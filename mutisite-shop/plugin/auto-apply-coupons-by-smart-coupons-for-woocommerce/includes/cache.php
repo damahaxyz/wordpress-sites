@@ -22,9 +22,20 @@ add_action( 'added_option', 'sa_aacscwc_offers_option_changed' );
 add_action( 'deleted_option', 'sa_aacscwc_offers_option_changed' );
 function sa_aacscwc_offers_next_expiry(): int {
 	$next = 0;
-	foreach ( sa_aacscwc_promotion_coupons() as $coupon ) {
+	$now  = time();
+	foreach ( sa_aacscwc_configured_coupon_ids() as $id ) {
+		$coupon = new WC_Coupon( $id );
+		if ( ! $coupon->get_id() || 'publish' !== $coupon->get_status() ) { continue; }
 		$expires = $coupon->get_date_expires();
-		if ( $expires && ( ! $next || $expires->getTimestamp() + 1 < $next ) ) { $next = $expires->getTimestamp() + 1; }
+		if ( $expires && $expires->getTimestamp() + 1 > $now && ( ! $next || $expires->getTimestamp() + 1 < $next ) ) {
+			$next = $expires->getTimestamp() + 1;
+		}
+		if ( function_exists( 'sa_aacscwc_coupon_schedule_status' ) ) {
+			$status = sa_aacscwc_coupon_schedule_status( $id, $now );
+			if ( ! empty( $status['next_transition'] ) && $status['next_transition'] > $now && ( ! $next || $status['next_transition'] < $next ) ) {
+				$next = (int) $status['next_transition'];
+			}
+		}
 	}
 	return $next;
 }

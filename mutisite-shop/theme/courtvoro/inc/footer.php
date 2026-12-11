@@ -32,7 +32,7 @@ function courtvoro_footer_links( string $group ): array {
 		foreach ( $groups[ $group ]['options'] ?? array() as $slug => $option ) {
 			$links[] = array(
 				'label' => $option['label'],
-				'url' => add_query_arg( array( 'cv_filter' => array( $group => array( $slug ) ) ), wc_get_page_permalink( 'shop' ) ) . '#hv-catalog-products',
+				'url' => add_query_arg( array( 'cv_filter' => array( $group => array( $slug ) ) ), wc_get_page_permalink( 'shop' ) ) . ( 'edition' === $group || 'youth' === $slug ? '' : '#hv-catalog-products' ),
 			);
 		}
 		return $links;

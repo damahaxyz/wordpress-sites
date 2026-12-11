@@ -1,0 +1,83 @@
+#template_header_image {
+    background-color: #141414;
+    border-radius: 8px 8px 0 0;
+    padding: 24px 24px 0;
+}
+
+#template_header_image img {
+    background-color: #ffffff;
+    border-radius: 6px;
+    color: #22201e;
+    height: auto;
+    padding: 8px 12px;
+}
+
+#template_header_image .email-logo-text,
+#template_header_image .email-logo-text a,
+#template_header h1,
+#template_header h1 a {
+    color: #ffffff;
+}
+
+#template_header {
+    background-color: #141414;
+    border-radius: 0 !important;
+    color: #ffffff;
+}
+
+#header_wrapper {
+    padding: 18px 32px 24px;
+}
+
+#body_content_inner .email-introduction {
+    padding-bottom: 12px;
+}
+
+#body_content_inner .hr-top,
+#body_content_inner .hr-bottom {
+    margin: 22px 0;
+}
+
+#body_content .order-totals-total th,
+#body_content .order-totals-total td {
+    background-color: #f3efeb;
+    color: #22201e;
+}
+
+#template_footer {
+    background-color: #141414;
+    border-radius: 0 0 8px 8px;
+}
+
+#template_footer #credit {
+    background-color: #141414;
+    border: 0;
+    border-radius: 0 0 8px 8px;
+    color: #e8e2dc;
+    line-height: 160%;
+    padding: 24px;
+}
+
+#template_footer #credit strong {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+#template_footer #credit a {
+    color: #ffd2b8;
+    text-decoration: underline;
+}
+
+@media only screen and (max-width: 600px) {
+    #template_header_image {
+        padding: 18px 16px 0 !important;
+    }
+
+    #header_wrapper {
+        padding: 14px 16px 18px !important;
+    }
+
+    #template_footer #credit {
+        padding: 20px 12px !important;
+    }
+}

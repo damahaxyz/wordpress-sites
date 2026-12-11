@@ -7,7 +7,7 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
 $key = 'sitemap_control_qa_fixture';
 $f = get_site_option($key);
 $mode = $argv[1] ?? 'check';
-$plugin = 'sitemap-control/sitemap-control.php';
+$plugin = 'seo-control/seo-control.php';
 $save = static function () use ($key, &$f) { update_site_option($key, $f); };
 if ($mode === 'cleanup') {
     if (!$f) { echo "No fixture.\n"; exit; }

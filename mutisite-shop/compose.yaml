@@ -15,10 +15,10 @@ services:
     image: ${MARIADB_IMAGE:-mariadb:11.8}
     restart: unless-stopped
     environment:
-      MARIADB_DATABASE: ${MARIADB_DATABASE:?Run scripts/init-env.sh first}
-      MARIADB_USER: ${MARIADB_USER:?Run scripts/init-env.sh first}
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Run scripts/init-env.sh first}
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Run scripts/init-env.sh first}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:?Run scripts-ai/init-env.sh first}
+      MARIADB_USER: ${MARIADB_USER:?Run scripts-ai/init-env.sh first}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Run scripts-ai/init-env.sh first}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Run scripts-ai/init-env.sh first}
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     volumes:
       - db_data:/var/lib/mysql
@@ -67,7 +67,7 @@ services:
       - ./php/wordpress-config-extra.php:/opt/mutisite/wordpress-config-extra.php:ro
       - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
       - ${ADMIN_IP_MU_PLUGIN_FILE:-./plugin/admin-ip-allowlist/admin-ip-allowlist.php}:/var/www/html/wp-content/mu-plugins/mutisite-admin-ip-allowlist.php:ro
-      - ./scripts/container:/opt/mutisite/scripts:ro
+      - ./scripts-ai/container:/opt/mutisite/scripts-ai:ro
       - page_cache_state:/var/run/page-cache/state
     networks: [frontend, backend]
     depends_on:
@@ -88,9 +88,12 @@ services:
     image: ${NGINX_IMAGE:-nginx:1.28-alpine}
     environment:
       PAGE_CACHE_ENABLED: ${PAGE_CACHE_ENABLED:-0}
+      NGINX_GZIP_ENABLED: ${NGINX_GZIP_ENABLED:-0}
+      NGINX_ORIGIN_TLS_BINDING: ${NGINX_ORIGIN_TLS_BINDING:-}
     restart: unless-stopped
     ports:
       - "${HTTP_BIND_IP:-127.0.0.1}:${HTTP_PORT:-8087}:80"
+      - "${NGINX_ORIGIN_TLS_BINDING:-127.0.0.1::443}"
     volumes:
       - wordpress_data:/var/www/html:ro
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
@@ -100,6 +103,9 @@ services:
       - ./nginx/admin-ip/fastcgi/parameters.conf:/etc/nginx/admin-ip/fastcgi/parameters.conf:ro
       - ${ADMIN_IP_TRUSTED_PROXIES_FILE:-./nginx/admin-ip/trusted-proxies.conf}:/etc/nginx/mutisite-admin-ip-trusted-proxies.conf:ro
       - ./nginx/conf.d/page-cache.conf:/etc/nginx/conf.d/page-cache.conf:ro
+      - ./nginx/startup/40-mutisite-origin-options.sh:/docker-entrypoint.d/40-mutisite-origin-options.sh:ro
+      - ./nginx/origin-tls:/etc/nginx/mutisite-origin-templates:ro
+      - ./runtime/origin-tls:/etc/nginx/origin-tls:ro
       - page_cache_state:/var/run/page-cache/state:ro
       - page_cache:/var/cache/nginx/page-cache
     networks:
@@ -136,7 +142,7 @@ services:
       - ./php/wordpress-config-extra.php:/opt/mutisite/wordpress-config-extra.php:ro
       - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
       - ${ADMIN_IP_MU_PLUGIN_FILE:-./plugin/admin-ip-allowlist/admin-ip-allowlist.php}:/var/www/html/wp-content/mu-plugins/mutisite-admin-ip-allowlist.php:ro
-      - ./scripts/container:/opt/mutisite/scripts:ro
+      - ./scripts-ai/container:/opt/mutisite/scripts-ai:ro
       - page_cache_state:/var/run/page-cache/state
       - ./runtime/packages:/opt/mutisite/packages:ro
     networks: [backend]

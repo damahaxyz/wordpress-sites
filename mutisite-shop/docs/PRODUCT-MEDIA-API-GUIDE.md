@@ -43,7 +43,7 @@ wc_api() {
 
 ### 开始写入前
 
-用 `GET /wp-json/` 检查目标站点声明的路由和商品字段。需要操作定制商品时，`personalization` 必须为 `true`。
+用 `GET /wp-json/` 检查目标站点声明的路由和商品字段。写入定制开关、SEO 标题或 SEO 描述前，确认对应的 `personalization`、`product_seo_title` 或 `product_meta_description` 为 `true`。
 
 ```bash
 curl --silent --show-error --fail "$SHOP/wp-json/" | jq '{
@@ -55,6 +55,14 @@ curl --silent --show-error --fail "$SHOP/wp-json/" | jq '{
   personalization: (
     .routes["/wc/v3/products"].endpoints // [] |
     any((.methods | index("POST")) and (.args | has("personalization_enabled")))
+  ),
+  product_seo_title: (
+    .routes["/wc/v3/products"].endpoints // [] |
+    any((.methods | index("POST")) and (.args | has("seo_title")))
+  ),
+  product_meta_description: (
+    .routes["/wc/v3/products"].endpoints // [] |
+    any((.methods | index("POST")) and (.args | has("meta_description")))
   )
 }'
 ```
@@ -62,6 +70,8 @@ curl --silent --show-error --fail "$SHOP/wp-json/" | jq '{
 批量查图要求 `shared_media_batch_lookup` 为 `true`。如果为 `false`，先确认目标店已启用媒体管理插件 1.1.2 或更新版本。
 
 2026-11-12，Product Personalization 1.0.0 已在正式 A 店启用，公开商品 API 已声明 `personalization_enabled`。正式 B／C 店目前未启用该插件。每次任务仍以目标店的接口预检结果为准。
+
+`product_seo_title` 由 SEO Control 1.4.0 或更新版本提供。`product_meta_description` 从 1.2.0 起提供。预检为 `false` 时，先确认目标店已启用对应版本。
 
 再用实际凭据读一次文件夹列表和商品分类，确认 `site_url` 对应预期店铺，且凭据可读。
 
@@ -217,22 +227,49 @@ wp_api -X POST "$MM/media/move" -H 'Content-Type: application/json' \
 
 商品上传及更新使用 WooCommerce REST API。商品标题写 `name`，长描述写 `description`，副标题或卖点摘要写 `short_description`。`regular_price` 和 `sale_price` 使用目标店币种的十进制字符串。商品主图在 `images` 的第一项，其余项是相册。传已上传的附件 `id` 即可复用。 [WooCommerce 商品 API](https://woocommerce.github.io/woocommerce-rest-api-docs/#products)
 
-先按 SKU 查重。仅在确认无匹配时创建。如果已存在，核对返回的 `sku`、`id` 和商品类型，再更新该 ID。
+先用目标店的现行 SKU 或已有商品 ID 查重。仅在确认无匹配时创建。如果已存在，核对返回的 `sku`、`id` 和商品类型，再更新该 ID。以下以 CourtVoro 为例，其旧 SKU 通过 `originId` 对照到新 SKU。其他店铺按该店的编号规则填写 `sku`。
 
 ```bash
-SKU='BC-EXAMPLE-001'
+SKU='CV-P0006979'
 wc_api -G "$WC/products" --data-urlencode "sku=$SKU"
+```
+
+### CourtVoro 的 SKU 和 originId
+
+| 字段 | 用法 |
+|---|---|
+| `sku` | CourtVoro 自行生成的货号。商品用 `CV-P` 加自身 WooCommerce ID，变体用 `CV-V` 加自身变体 ID，数字左侧补零至至少 7 位。例如商品 ID `6979` 对应 `CV-P0006979`，变体 ID `6981` 对应 `CV-V0006981`。 |
+| `meta_data[].key = "originId"` | 该条商品或变体原有的来源 SKU。按纯文本存入同项的 `value`，保留大小写和前导零。父商品、变体各保存自己的来源编号。 |
+
+已经有旧 SKU 时，用迁移对照表或上传台账将 `originId` 对应到 WooCommerce ID 和当前 SKU。`GET /products?sku=…` 根据当前 `sku` 查找。原生 API 没有 `originId` 查询参数，也不会按该字段查重。上传端应按目标店维护 `originId` 与商品、变体 ID 和当前 SKU 的映射，后续用同一 ID 更新。创建超时且还没有 ID 时，可读取同店近期草稿或该父商品的变体列表，按响应中的 `meta_data` 核对来源编号，再决定是否重试。
+
+用 WooCommerce 管理 API 创建或更新 `originId` 时，在请求正文的 `meta_data` 数组加入对应项。更新时省略该项会保留原值。要清空来源编号可写入 `"value": ""`，元数据键仍保留。示例先分别写入父商品和变体，再读回各自的 `originId`。
+
+```bash
+wc_api -X PUT "$WC/products/$PRODUCT_ID" -H 'Content-Type: application/json' \
+  --data '{"meta_data":[{"key":"originId","value":"supplier-001"}]}'
+
+wc_api -X PUT "$WC/products/$PRODUCT_ID/variations/$VARIATION_ID" \
+  -H 'Content-Type: application/json' \
+  --data '{"meta_data":[{"key":"originId","value":"supplier-001-M"}]}'
+
+wc_api "$WC/products/$PRODUCT_ID" |
+  jq '{id,sku,originId:([.meta_data[]|select(.key=="originId")|.value][0] // null)}'
+
+wc_api "$WC/products/$PRODUCT_ID/variations/$VARIATION_ID" |
+  jq '{id,sku,originId:([.meta_data[]|select(.key=="originId")|.value][0] // null)}'
 ```
 
 ### 创建简单商品
 
-以下示例用已查到的分类 ID 和已上传的附件 ID 创建一件支持定制的简单商品草稿。使用前完成定制字段预检。普通商品创建时可省略 `personalization_enabled`。示例价格以目标店币种计。
+以下示例在 CourtVoro 用已查到的分类 ID 和已上传的附件 ID 创建一件支持定制的简单商品草稿。使用前完成定制字段预检。普通商品创建时可省略 `personalization_enabled`。先创建并读回 WordPress 分配的 ID，再写入由该 ID 生成的 SKU。示例价格以目标店币种计。
 
 ```bash
 CATEGORY_ID=17 # 以当前店铺查询结果为准
-PRODUCT_JSON=$(jq -n --arg sku "$SKU" --argjson cat "$CATEGORY_ID" --argjson img "$IMAGE_ID" '{
+ORIGIN_ID='supplier-001'
+PRODUCT_JSON=$(jq -n --arg origin "$ORIGIN_ID" --argjson cat "$CATEGORY_ID" --argjson img "$IMAGE_ID" '{
   name: "Boston Celtics Custom Jersey",
-  sku: $sku,
+  meta_data: [{key: "originId", value: $origin}],
   type: "simple",
   status: "draft",
   regular_price: "49.00",
@@ -242,7 +279,11 @@ PRODUCT_JSON=$(jq -n --arg sku "$SKU" --argjson cat "$CATEGORY_ID" --argjson img
   images: [{id: $img}],
   personalization_enabled: true
 }')
-wc_api -X POST "$WC/products" -H 'Content-Type: application/json' --data "$PRODUCT_JSON"
+PRODUCT_ID=$(wc_api -X POST "$WC/products" -H 'Content-Type: application/json' \
+  --data "$PRODUCT_JSON" | jq -er '.id | select(type == "number" and . > 0)')
+SKU=$(printf 'CV-P%07d' "$PRODUCT_ID")
+jq -n --arg sku "$SKU" '{sku:$sku}' |
+  wc_api -X PUT "$WC/products/$PRODUCT_ID" -H 'Content-Type: application/json' --data-binary @-
 ```
 
 ### 修改商品
@@ -256,6 +297,58 @@ wc_api -X PUT "$WC/products/$PRODUCT_ID" -H 'Content-Type: application/json' \
 
 wc_api "$WC/products/$PRODUCT_ID" |
   jq '{id, sku, status, personalization_enabled, categories, images}'
+```
+
+### 商品 SEO 标题
+
+后台进入 **商品 → 编辑商品 → SEO → SEO title**。API 在父商品 JSON 对象的顶层接收 `seo_title`。商品名称仍通过 `name` 维护。手工标题用于商品页的 HTML `<title>`，CourtVoro 也将其用于分享标题。
+
+| 请求内容 | 行为 |
+|---|---|
+| `"seo_title": "Boston Celtics Custom Jersey \| CourtVoro"` | 保存手工标题，清理 HTML 和首尾空格。 |
+| 省略 `seo_title` | 创建时沿用店铺默认标题，更新时保留原值。 |
+| `"seo_title": ""` | 清空手工标题，恢复店铺默认标题。 |
+
+常规商品的标题字段可以留空，让前台使用商品名称。SEO Control 1.4.2 起，手工标题和默认标题都先检查是否已经包含当前站点名称，比较时忽略大小写。已有站名则原样输出，其他标题仅在拼接 ` | 站点名称` 后不超过 70 字符时附加后缀。旧版 CourtVoro 手工标题会自动读入后台和 API。商品 API 的 `seo_title` 返回手工保存值，空字符串表示使用默认标题。`null`、数组或其他非字符串值会收到 `400`。
+
+```bash
+# 修改指定父商品的 SEO 标题
+wc_api -X PUT "$WC/products/$PRODUCT_ID" -H 'Content-Type: application/json' \
+  --data '{"seo_title":"Boston Celtics Custom Jersey | CourtVoro"}' |
+  jq '{id, name, seo_title}'
+
+# 清空标题并恢复自动标题
+wc_api -X PUT "$WC/products/$PRODUCT_ID" -H 'Content-Type: application/json' \
+  --data '{"seo_title":""}'
+
+# 读回
+wc_api "$WC/products/$PRODUCT_ID" | jq '{id, name, seo_title, meta_description}'
+```
+
+创建商品时，可在 `POST /wp-json/wc/v3/products` 中与 `name` 一起提交 `seo_title`。同一个创建、更新或批量请求也可以提交 `meta_description`。
+
+### 商品 SEO 描述
+
+在父商品对象的顶层提交 `meta_description`，值为纯文字字符串。后台入口为 **商品 → 编辑商品 → SEO → Meta description**。该面板与 API 读写同一字段，长描述和短描述仍各自维护。
+
+| 请求内容 | 行为 |
+|---|---|
+| `"meta_description": "…"` | 保存手工描述，清理 HTML 和首尾空格。 |
+| 省略 `meta_description` | 创建时使用店铺默认行为，更新时保留已有值。 |
+| `"meta_description": ""` | 清空手工描述，恢复店铺默认行为。 |
+
+请求中使用字符串，传 `null`、数组或其他非字符串值会收到 `400`。商品 `GET` 和写入响应返回已保存的手工描述，空字符串表示使用店铺默认行为。CourtVoro 主题默认生成商品摘要，使用 Yoast SEO 等 SEO 插件的店铺在相应插件里维护公开描述。批量导入后，抽查发布商品的 HTML `meta description`。
+
+```bash
+wc_api -X POST "$WC/products" -H 'Content-Type: application/json' \
+  --data '{"name":"Boston Celtics Custom Jersey","type":"simple","status":"draft","meta_description":"Personalize this Boston Celtics jersey with your own name and number."}' |
+  jq '{id, status, meta_description}'
+
+wc_api -X PUT "$WC/products/$PRODUCT_ID" -H 'Content-Type: application/json' \
+  --data '{"meta_description":"Boston Celtics jersey with custom name and number options."}' |
+  jq '{id, meta_description}'
+
+wc_api "$WC/products/$PRODUCT_ID" | jq '{id, meta_description}'
 ```
 
 ### 可变商品与批量操作
@@ -276,20 +369,22 @@ wc_api "$WC/products/$PRODUCT_ID" |
 
 ```json
 {
-  "sku": "BC-EXAMPLE-001-M",
+  "meta_data": [{"key": "originId", "value": "supplier-001-M"}],
   "regular_price": "49.00",
   "attributes": [{"name": "Size", "option": "M"}],
   "image": {"id": 501}
 }
 ```
 
-商品批量接口为 `POST /wp-json/wc/v3/products/batch`，`create` 与 `update` 中的各个商品都可带顶层 `personalization_enabled`。变体的批量接口为 `POST /wp-json/wc/v3/products/{parent_id}/variations/batch`。批量响应要逐项检查 `id` 和 `error`，记录失败项后单独处理。变体更新前在父商品的变体列表按 SKU 或选项组合定位现有变体。
+CourtVoro 变体创建成功后，从响应读取变体自身的 `id`。例如 `VARIATION_ID=6981` 时，`printf 'CV-V%07d' "$VARIATION_ID"` 生成 `CV-V0006981`，再向 `PUT /products/{parent_id}/variations/{variation_id}` 写入该 `sku`。父商品保持草稿，直到所需变体及编号都已保存并读回。
+
+商品批量接口为 `POST /wp-json/wc/v3/products/batch`，`create` 与 `update` 中的各个商品都可带顶层 `personalization_enabled`、`seo_title` 和 `meta_description`。变体的批量接口为 `POST /wp-json/wc/v3/products/{parent_id}/variations/batch`，SEO 标题和描述统一写在父商品。两种批量接口都支持在各条记录的 `meta_data` 中填写自己的 `originId`。批量响应要逐项检查 `id` 和 `error`，记录失败项后单独处理。变体更新前在父商品的变体列表按 SKU 或选项组合定位现有变体。
 
 ```json
 {
   "update": [
-    {"id": 123, "personalization_enabled": true},
-    {"id": 124, "personalization_enabled": false}
+    {"id": 123, "meta_data": [{"key": "originId", "value": "supplier-001"}], "seo_title": "Boston Celtics Custom Jersey | CourtVoro", "meta_description": "Boston Celtics jersey with custom name and number options."},
+    {"id": 124, "seo_title": ""}
   ]
 }
 ```
@@ -311,19 +406,21 @@ wc_api "$WC/products/$PRODUCT_ID" |
 ```text
 目标店铺域名：<一个店铺的完整域名>
 商品来源：<目录、文件或清单>
+来源编号：<每个商品和变体的旧 SKU/source SKU，对应 originId>
 目标商品分类路径：<父分类 / 子分类>
 目标媒体文件夹路径：<父文件夹 / 子文件夹>
 商品图片：<原图路径、目标公开文件名、替代文字；每张图先按 SHA-256 查询目标店>
 执行范围：<创建草稿、更新指定 SKU 或整理已有图片>
 价格币种和换算规则：<明确填写>
 需要定制的 SKU：<清单>
+商品 SEO 标题和描述：<按 SKU 提供手工标题和描述，或说明哪些字段需清空>
 发布范围：<草稿，或明确获准发布的 SKU>
 凭据：从执行环境读取本手册第 1 节列出的变量
 ```
 
 1. 先检查目标店路由、认证及分类／文件夹路径，确认各类 ID 的来源。
 2. 先按目标店批量查询 SHA-256，每次最多 200 个。取得目标店附件 ID 后再绑定商品。记录 SKU 与商品 ID、目标店和图片哈希与附件 ID 的映射。遇到创建超时，先查询是否已写入，再决定是否重试。
-3. 先完成一件并读回验证，确认图片顺序、分类、价格、变体和定制字段后，再分批执行。新建商品先用 `draft`，已有商品更新时按任务保留其状态。
+3. 先完成一件并读回验证，确认图片顺序、分类、价格、变体、定制字段、SKU、`originId` 以及 `seo_title` 与 `meta_description` 后，再分批执行。新建商品先用 `draft`，已有商品更新时按任务保留其状态。
 4. 批次报告列出目标店、SKU、商品及变体 ID、附件 ID、成功与失败数和待处理项。`400` 检查字段及请求体，`401` 检查凭据，`403` 检查账号权限，`404` 检查目标店、路由和 ID，文件夹 `409` 检查重名或非空目录。记录响应的 `code` 和 `message`，凭据留在执行环境。
 
-插件实现与独立说明可查阅 [媒体管理插件](../plugin/media-manager-plugin/README.md) 和 [商品定制插件](../plugin/product-personalization-plugin/README.md)。
+插件实现与独立说明可查阅 [媒体管理插件](../plugin/media-manager-plugin/README.md)、[商品定制插件](../plugin/product-personalization-plugin/README.md) 和 [SEO Control](../plugin/seo-control/README.md)。

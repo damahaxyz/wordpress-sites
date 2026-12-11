@@ -9,7 +9,7 @@
         {
           "id": "about-courtvoro",
           "question": "What is CourtVoro?",
-          "answer": "<p>CourtVoro is a basketball jersey store for fans who want to wear their team, player or personal connection to the game. Our selection brings together NBA and NCAA styles, current-season looks, throwbacks and selected personalized jerseys.</p><p>Explore our <a href=\"{{aboutus_url}}\">story and store</a>, or start with the <a href=\"{{shop_url}}\">jersey collection</a>. The individual product page is the best place to check a specific jersey’s details.</p>"
+          "answer": "<p>CourtVoro is an NBA basketball jersey store for fans who want to wear their team, player or personal connection to the game. Our selection brings together current-season NBA looks, throwback styles and selected personalized jerseys.</p><p>Explore our <a href=\"{{aboutus_url}}\">story and store</a>, or start with the <a href=\"{{shop_url}}\">jersey collection</a>. The individual product page is the best place to check a specific jersey’s details.</p>"
         },
         {
           "id": "browse-teams",

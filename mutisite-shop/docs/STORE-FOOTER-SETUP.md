@@ -23,7 +23,7 @@
 
 A 店已正常营业，原用于 Coming soon 期间放行隐私政策和条款页的 Store Policy Visibility 1.0.0 已于 2026-11-22 停用并移除。移除前后两个政策页均可公开访问，正文和页面分配不变；旧代码保存在发布备份中。以后重新启用“仅商店页面 Coming soon”时，应重新检查政策页可见性，再决定是否恢复该例外规则。
 
-原生 Sitemap 由独立的 [Sitemap Control](../plugin/sitemap-control/README.md) 管理，A 店启用默认规则，排除 Cart、Checkout 和 My account；政策页、Shop、商品及分类继续保留。政策页访问与 Sitemap 收录是两项独立配置。
+原生 Sitemap 由独立的 [SEO Control](../plugin/seo-control/README.md) 管理，A 店启用默认规则，排除 Cart、Checkout 和 My account；政策页、Shop、商品及分类继续保留。政策页访问与 Sitemap 收录各自配置。
 
 ## 内容维护
 

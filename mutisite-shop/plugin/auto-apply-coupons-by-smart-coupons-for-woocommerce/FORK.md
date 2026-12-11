@@ -27,4 +27,4 @@ New APIs: `sa_aacscwc_offer_cards()`, `sa_aacscwc_offer_note()`, `sa_aacscwc_fre
 
 No uninstall handler deletes native coupons, order data or historical metadata. Remove legacy metadata only as a separate, backed-up maintenance action.
 
-Validation and release record: docs/AUTO-APPLY-COUPONS-REPLACEMENT.md and DEPLOYMENT.md. Disposable local regression: scripts/container/check-auto-apply-local.php; never run the local fixture scripts on production.
+Validation and release record: docs/AUTO-APPLY-COUPONS-REPLACEMENT.md and DEPLOYMENT.md. Disposable local regression: scripts-ai/container/check-auto-apply-local.php; never run the local fixture scripts on production.

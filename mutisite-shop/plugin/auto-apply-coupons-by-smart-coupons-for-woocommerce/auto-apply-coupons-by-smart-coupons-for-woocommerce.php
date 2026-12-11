@@ -3,7 +3,7 @@
  * Plugin Name: Auto Apply Coupons for WooCommerce
  * Plugin URI: https://www.storeapps.org/product/smart-coupons/
  * Description: Per-site automatic coupon tiers, native coupon settings and offer display. Locally maintained fork of StoreApps 1.1.0.
- * Version: 1.2.0-local.1
+ * Version: 1.3.0-local.1
  * Author: StoreApps; local modifications by Mutisite Shop
  * Author URI: https://www.storeapps.org/
  * Requires at least: 5.8
@@ -21,11 +21,11 @@ defined( 'ABSPATH' ) || exit;
 define( 'SA_AACSCWC_PLUGIN_FILE', __FILE__ );
 define( 'SA_AACSCWC_PLUGIN_DIRPATH', plugin_dir_path( __FILE__ ) );
 define( 'SA_AACSCWC_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
-define( 'SA_AACSCWC_PLUGIN_VERSION', '1.2.0-local.1' );
+define( 'SA_AACSCWC_PLUGIN_VERSION', '1.3.0-local.1' );
 function sa_aacscwc_coupons_initialize(): void {
     // Class availability also covers network activation; no active_plugins bridge needed.
     if ( ! class_exists( 'WooCommerce' ) || class_exists( 'WC_Smart_Coupons' ) ) { return; }
-    foreach ( array( 'rules', 'shipping', 'engine', 'display', 'cache', 'compat', 'class-sa-aacscwc-auto-apply-coupons' ) as $file ) {
+    foreach ( array( 'schedule', 'rules', 'shipping', 'engine', 'display', 'cache', 'compat', 'class-sa-aacscwc-auto-apply-coupons' ) as $file ) {
         require_once __DIR__ . '/includes/' . $file . '.php';
     }
 }

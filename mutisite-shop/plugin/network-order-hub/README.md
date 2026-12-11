@@ -9,7 +9,7 @@
 在 WooCommerce 已网络启用的 Multisite 环境中上传插件 ZIP，然后在网络后台启用 **Network Order Hub**。已有项目也可将 ZIP 放入 `runtime/packages/`，再从项目根目录运行以下命令。
 
 ```bash
-./scripts/wp.sh plugin install /opt/mutisite/packages/network-order-hub-1.0.0.zip --activate-network
+./scripts-ai/wp.sh plugin install /opt/mutisite/packages/network-order-hub-1.0.0.zip --activate-network
 ```
 
 已初始化且未停用的 WooCommerce 店铺会自动出现在筛选器中。网络超级管理员可使用订单中心。每次打开页面会从各店实时读取订单，WooCommerce 负责 HPOS 和传统订单的读写与后台链接。

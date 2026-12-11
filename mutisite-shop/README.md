@@ -3,8 +3,8 @@
 独立的 WordPress Multisite + WooCommerce 环境，沿用本仓库的 Docker Compose 架构。
 保留用户创建的目录名 `mutisite-shop`。默认以子目录建立子店铺，也支持首次安装时选择子域名。
 
-正式环境已部署至 `root@contabo2`，主站为 https://www.courtvoro.com，子店铺为
-https://b.animecats.online 和 https://c.animecats.online。
+正式环境已部署至 `root@mutisite-shop`，主站为 https://www.courtvoro.com，子店铺为
+https://www.hoopvero.com 和 https://c.animecats.online。
 正式凭据、HTTPS、备份及运维方式见 [DEPLOYMENT.md](DEPLOYMENT.md)。
 
 ## 当前本地环境
@@ -23,9 +23,9 @@ https://b.animecats.online 和 https://c.animecats.online。
 当前管理员邮箱为本地测试占位地址 `admin@brandx.local`；实际接收邮件前需在后台改为真实邮箱。
 
 本机 `/etc/hosts` 原已包含这三个域名指向 `127.0.0.1`，因此无需改动 hosts。
-现有 Homebrew Apache 的 `/opt/homebrew/etc/httpd/httpd.conf` 已增加本项目
-`nginx/host/apache.local-domains.conf` 的 Include，并通过语法检查及平滑重载。
-它只接管上述三个域名，转发至 `127.0.0.1:8087`；其他既有虚拟主机保留。
+本机 Homebrew Apache 通过 `/opt/homebrew/etc/httpd/httpd.conf` 中的 Include 加载本地虚拟主机。
+仓库源码位于 [nginx-host/apache.local-domains.conf](nginx-host/apache.local-domains.conf)，
+将上述三个域名转发至 `127.0.0.1:8087`。安装到新路径时，Include 使用该文件的绝对路径。
 当前测试环境使用 HTTP，`.env` 中的 `WP_ENVIRONMENT_TYPE=local`。
 容器内域名解析通过 `NETWORK_INTERNAL_HOST`、`STORE_Y_INTERNAL_HOST`、`STORE_Z_INTERNAL_HOST`
 三个 Nginx 网络别名提供。
@@ -43,13 +43,22 @@ Brand X / Y / Z 均可使用；发信服务凭据及各店铺的 GA4 Measurement
 
 项目名、数据库、数据卷和 Redis 前缀独立于其他 shop。现有 `group-shop` 的配置和数据不参与初始化。
 
+## 脚本目录
+
+| 目录 | 用途 | 常用入口 |
+|---|---|---|
+| [`scripts/`](scripts/) | 发布与备份 | `deploy-theme.sh` 发布主题，`deploy-plugin.sh` 发布插件，`backup*.sh` 备份与传输 |
+| [`scripts-ai/`](scripts-ai/) | 初始化与维护 | 环境初始化、建站、WP-CLI、打包、数据迁移、固定版本发布和验收 |
+
+容器辅助脚本集中在 `scripts-ai/container/`，由 Compose 以只读方式挂载到 `/opt/mutisite/scripts-ai`。
+
 ## 首次安装
 
 需要 Docker Engine、Docker Compose v2、Bash、Python 3、curl。
 
 ```bash
 cd /Users/dodo/Documents/wordpress-sites/mutisite-shop
-./scripts/init-env.sh
+./scripts-ai/init-env.sh
 ```
 
 初始化脚本生成权限为 `0600` 的 `.env`，内含三个不同的随机密码。已存在的文件会保留。
@@ -72,7 +81,7 @@ SUBDOMAIN_INSTALL=0
 ```bash
 docker compose config --quiet
 docker compose pull
-./scripts/setup.sh
+./scripts-ai/setup.sh
 ```
 
 `setup.sh` 先检查域名、管理员邮箱和密码，从官方源下载所需 ZIP 包至忽略 Git 的
@@ -88,9 +97,11 @@ Redis Object Cache，安装并网络允许 Storefront，初始化主店铺。
 
 ## HTTPS 与域名
 
-主机 Nginx 示例在 `nginx/host/shop.example.invalid.conf.example`，替换域名及证书路径后
-安装至服务器 Nginx。它保留 Host 和 HTTPS 协议，转发至 `127.0.0.1:8087`。
-容器内已有子目录 Multisite 的后台和静态资源重写规则。
+容器 Nginx 配置位于 `nginx/`，宿主机代理配置位于 `nginx-host/`。
+AlexHost 上 CourtVoro 和 HoopVero 的站点配置位于 [nginx-host/alexhost/](nginx-host/alexhost/)。
+正式源站由容器内的 Nginx 提供 TLS，部署依赖见 [HTTPS 与路由](DEPLOYMENT.md#https-与路由)。
+如由宿主机代理终止 HTTPS，在代理上配置域名和证书，保留 `Host` 和 `X-Forwarded-Proto`，
+再转发至 `127.0.0.1:8087`。容器内已有子目录 Multisite 的后台和静态资源重写规则。
 
 仅内层 Nginx 接受可信主机代理转发的协议头。保持默认 loopback 监听；如把
 `HTTP_BIND_IP` 改为外部地址，需要在外层建立等效的可信代理边界。
@@ -99,8 +110,8 @@ Redis Object Cache，安装并网络允许 Storefront，初始化主店铺。
 ## 新增店铺
 
 ```bash
-./scripts/create-site.sh shop-a "Shop A"
-./scripts/wp.sh site list --fields=blog_id,url
+./scripts-ai/create-site.sh shop-a "Shop A"
+./scripts-ai/wp.sh site list --fields=blog_id,url
 ```
 
 脚本创建子站、初始化 WooCommerce 数据表和商店/购物车/结账/账户页面，并启用 Storefront。
@@ -108,13 +119,13 @@ WooCommerce 网络启用使新站能载入插件，但每个店铺的币种、�
 仍需到该店后台分别配置。直接从网络后台创建的子站，可补跑：
 
 ```bash
-./scripts/wp.sh --require=/opt/mutisite/scripts/prepare-store.php --url=https://your-domain.com/shop-a/ eval-file /opt/mutisite/scripts/configure-site.php
+./scripts-ai/wp.sh --require=/opt/mutisite/scripts-ai/prepare-store.php --url=https://your-domain.com/shop-a/ eval-file /opt/mutisite/scripts-ai/configure-site.php
 ```
 
 创建具有独立域名的子店铺可传第三个参数，脚本同时写入子站域名和该站的 `home` / `siteurl`：
 
 ```bash
-./scripts/create-site.sh shop-b "Shop B" https://another-domain.com
+./scripts-ai/create-site.sh shop-b "Shop B" https://another-domain.com
 ```
 
 DNS、主机代理和证书须覆盖新域名。上面的三个本地域名已完成对应的 hosts、代理和域名映射。
@@ -146,9 +157,9 @@ WP-CLI 只连接 backend 网络，以兼容本机旧版 Docker Compose 的临时
 ```bash
 docker compose ps
 docker compose logs --tail=100
-./scripts/wp.sh core is-installed --network
-./scripts/wp.sh plugin list
-./scripts/wp.sh redis status
+./scripts-ai/wp.sh core is-installed --network
+./scripts-ai/wp.sh plugin list
+./scripts-ai/wp.sh redis status
 ./scripts/backup.sh
 ```
 
@@ -156,7 +167,7 @@ docker compose logs --tail=100
 `backups/`。另行安全保存 `.env` 和部署配置。数据库与文件并非同一时刻快照，有订单写入时
 应在维护窗口做一致性备份。`docker compose down` 保留数据；`down -v` 会删除本项目的数据卷。
 
-高级：`MUTISITE_ENV_FILE=/absolute/path/to/test.env ./scripts/setup.sh` 可为脚本指定独立环境文件；
+高级：`MUTISITE_ENV_FILE=/absolute/path/to/test.env ./scripts-ai/setup.sh` 可为脚本指定独立环境文件；
 该文件务必使用独立 Compose 项目名、端口和凭据。直接执行 Docker Compose 时也要显式指定
 相同的 `--env-file`。
 
@@ -166,9 +177,9 @@ docker compose logs --tail=100
 - [WordPress Nginx Multisite 重写规则](https://developer.wordpress.org/advanced-administration/server/web-server/nginx/)
 - [WooCommerce 多站点安装](https://woocommerce.com/document/installing-uninstalling-woocommerce/)
 
-## 原生 Sitemap 控制
+## SEO Control
 
-[Sitemap Control](plugin/sitemap-control/README.md) 支持自动排除 WooCommerce 交易页、手动内容排除、内容类型/分类/作者地图开关及可选 noindex。后台入口为各店「设置 → Sitemap Control」，支持单店或网络启用，各店配置独立。2026-11-22 已仅在 A 店正式更新至 1.1.0，B/C 不启用；旧 Store Policy Visibility 已移除。1.1.0 支持手动精选 URL 白名单及独立子地图，已加入页脚 Audience 5 条、Edition 11 条筛选链接，保留原有排除及作者地图关闭设置。发布及回退记录见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+[SEO Control](plugin/seo-control/README.md) 管理 WordPress 原生 Sitemap、WooCommerce 商品标题与描述和分类 SEO。正式网络使用 1.4.2，插件入口为 `seo-control/seo-control.php`。通过商品编辑器的 **SEO** 面板或商品 API 维护手工 SEO 标题和描述，各店可在 **设置 → SEO Control** 启用分类 SEO。 [商品 API 用法](docs/PRODUCT-MEDIA-API-GUIDE.md#商品-seo-标题) · [发布记录](DEPLOYMENT.md#seo-control-142-自动标题后缀)
 
 ## 媒体文件夹插件
 

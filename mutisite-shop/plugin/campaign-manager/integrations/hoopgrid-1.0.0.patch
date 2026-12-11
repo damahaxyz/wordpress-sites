@@ -1,0 +1,49 @@
+--- a/front-page.php
++++ b/front-page.php
+@@ -16,11 +16,22 @@
+ $custom_url  = ($custom_term && !is_wp_error($custom_term)) ? get_term_link($custom_term) : $shop_url;
+ $top_players = hoopgrid_get_top_players(12);
+ $divisions   = hoopgrid_get_division_tree();
++$campaign    = function_exists('mutisite_campaign_active') ? mutisite_campaign_active() : null;
+ ?>
+ 
+ <section class="hg-hero">
+     <div class="hg-container hg-hero__grid">
+         <div class="hg-hero__copy">
++            <?php if ($campaign) : ?>
++                <h1 class="hg-hero__title"><?php echo esc_html($campaign['hero_title'] ?: __('Find Your Player. Own the Colorway.', 'hoopgrid')); ?></h1>
++                <?php if ($campaign['hero_copy']) : ?>
++                    <p class="hg-hero__lead"><?php echo esc_html($campaign['hero_copy']); ?></p>
++                <?php endif; ?>
++                <div class="hg-hero__ctas">
++                    <a class="hg-btn hg-btn--primary" href="<?php echo esc_url($campaign['button_url'] ?: '#mshop-campaign-title'); ?>"><?php echo esc_html($campaign['button_label'] ?: __('Explore the campaign', 'hoopgrid')); ?></a>
++                    <a class="hg-btn hg-btn--outline" href="<?php echo esc_url($shop_url); ?>"><?php esc_html_e('Shop All Jerseys', 'hoopgrid'); ?></a>
++                </div>
++            <?php else : ?>
+             <span class="hg-eyebrow"><?php esc_html_e('NBA PRO JERSEY FLAGSHIP', 'hoopgrid'); ?></span>
+             <h1 class="hg-hero__title"><?php esc_html_e('Find Your Player. Own the Colorway.', 'hoopgrid'); ?></h1>
+             <p class="hg-hero__lead">
+@@ -35,8 +46,12 @@
+                 <div><strong>370+</strong><span><?php esc_html_e('Star Players', 'hoopgrid'); ?></span></div>
+                 <div><strong>580+</strong><span><?php esc_html_e('Custom Styles', 'hoopgrid'); ?></span></div>
+             </div>
++            <?php endif; ?>
+         </div>
+         <div class="hg-hero__panel">
++            <?php if ($campaign) : ?>
++                <div class="mshop-campaign__image"><?php echo mutisite_campaign_hero_image($campaign); ?></div>
++            <?php endif; ?>
+             <div class="hg-hero__card">
+                 <div class="hg-hero__card-tag"><?php esc_html_e('Quick Filter', 'hoopgrid'); ?></div>
+                 <div class="hg-hero__card-title"><?php esc_html_e('Shop by Colorway', 'hoopgrid'); ?></div>
+@@ -65,6 +80,10 @@
+     </div>
+ </section>
+ 
++<?php if ($campaign && $campaign['section_title']) : ?>
++    <div class="hg-container"><?php echo mutisite_campaign_render_module($campaign); ?></div>
++<?php endif; ?>
++
+ <?php if (!empty($top_players)) : ?>
+ <section class="hg-section hg-players-strip">
+     <div class="hg-container">

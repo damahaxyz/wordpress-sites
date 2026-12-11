@@ -33,7 +33,20 @@ class SA_AACSCWC_Auto_Apply_Coupons {
         $options = array();
         foreach ( sa_aacscwc_configured_coupon_ids() as $id ) {
             $c = new WC_Coupon( $id );
-            $options[$id] = $c->get_id() ? $c->get_code() . ' (' . wc_format_localized_decimal( $c->get_amount() ) . '%)' : sprintf( __( 'Deleted coupon #%d — remove from selection', 'auto-apply-coupons-by-smart-coupons-for-woocommerce' ), $id );
+            if ( $c->get_id() ) {
+                $tag = '';
+                if ( function_exists( 'sa_aacscwc_coupon_schedule_status' ) ) {
+                    $st = sa_aacscwc_coupon_schedule_status( $id );
+                    if ( 'annual' === $st['mode'] ) {
+                        $tag = sprintf( ' [Annual · P%d · %s]', $st['priority'], $st['active'] ? 'Active' : 'Scheduled' );
+                    } elseif ( $st['priority'] !== 0 ) {
+                        $tag = sprintf( ' [P%d]', $st['priority'] );
+                    }
+                }
+                $options[$id] = $c->get_code() . ' (' . wc_format_localized_decimal( $c->get_amount() ) . '%)' . $tag;
+            } else {
+                $options[$id] = sprintf( __( 'Deleted coupon #%d — remove from selection', 'auto-apply-coupons-by-smart-coupons-for-woocommerce' ), $id );
+            }
         }
         return array(
             'section_title' => array( 'name' => __( 'Auto Apply Settings', 'auto-apply-coupons-by-smart-coupons-for-woocommerce' ), 'type' => 'title', 'id' => 'sa_aacscwc_auto_apply_settings' ),
@@ -53,7 +66,13 @@ class SA_AACSCWC_Auto_Apply_Coupons {
         if ( '' === $term ) { wp_send_json( array() ); }
         $found = array();
         $ids = get_posts( array( 'post_type' => 'shop_coupon', 'post_status' => 'publish', 'posts_per_page' => 30, 'fields' => 'ids', 's' => $term, 'meta_key' => 'discount_type', 'meta_value' => 'percent' ) );
-        foreach ( $ids as $id ) { $c = new WC_Coupon( $id ); if ( $c->get_amount() > 0 && $c->get_amount() <= 100 && current_user_can( 'edit_post', $id ) ) { $found[$id] = $c->get_code() . ' (' . wc_format_localized_decimal( $c->get_amount() ) . '%)'; } }
+        foreach ( $ids as $id ) {
+            $c = new WC_Coupon( $id );
+            if ( $c->get_amount() > 0 && $c->get_amount() <= 100 && current_user_can( 'edit_post', $id ) ) {
+                $tag = ( function_exists( 'sa_aacscwc_coupon_schedule_status' ) && 'annual' === sa_aacscwc_coupon_schedule_status( $id )['mode'] ) ? ' [Annual]' : '';
+                $found[$id] = $c->get_code() . ' (' . wc_format_localized_decimal( $c->get_amount() ) . '%)' . $tag;
+            }
+        }
         wp_send_json( $found );
     }
     public function sa_aacscwc_save_admin_settings(): void {

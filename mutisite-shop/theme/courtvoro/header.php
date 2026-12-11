@@ -17,6 +17,7 @@
 			<nav class="hv-popover hv-mobile-menu" aria-label="<?php esc_attr_e( 'Primary menu', 'courtvoro' ); ?>"><?php hoopvibe_primary_menu( 'hv-menu-mobile' ); ?></nav>
 		</details>
 		<?php get_template_part( 'template-parts/brand' ); ?>
+		<nav class="hv-desktop-nav" aria-label="<?php esc_attr_e( 'Primary menu', 'courtvoro' ); ?>"><?php hoopvibe_primary_menu( 'hv-menu-desktop' ); ?></nav>
 		<div class="hv-header-actions">
 			<details class="hv-search" name="hv-header-panels">
 				<summary class="hv-icon-link" aria-label="<?php esc_attr_e( 'Search', 'courtvoro' ); ?>">
@@ -43,5 +44,4 @@
 			<?php endif; ?>
 		</div>
 	</div>
-	<nav class="hv-desktop-nav hv-shell" aria-label="<?php esc_attr_e( 'Primary menu', 'courtvoro' ); ?>"><?php hoopvibe_primary_menu( 'hv-menu-desktop' ); ?></nav>
 </header>

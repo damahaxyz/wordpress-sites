@@ -32,7 +32,7 @@ add_filter('mutisite_admin_ip_frontend_ajax_actions', static function (array $ac
 ## 配置可信代理
 
 1. 保持容器上游绑定到 `127.0.0.1:8087`。`contabo2` 的宿主 Nginx 在 A、B、C 三个域名的虚拟主机
-   校验原始连接来源，保留 ACME 验证路径。使用 `nginx/host/contabo2.animecats.online.conf` 前，
+   校验原始连接来源，保留 ACME 验证路径。使用 [Contabo2 宿主机代理配置](../../nginx-host/contabo2.animecats.online.conf) 前，
    从经核对的 `/etc/nginx/mutisite-shop-cloudflare-realip.inc` 生成
    `/etc/nginx/mutisite-shop-cloudflare-geo.inc`，将每条 `set_real_ip_from CIDR;` 转为 `CIDR 1;`。
    更新 Cloudflare 官方 IPv4、IPv6 网段时同时更新两份文件，验证 Nginx 配置后再重载。
@@ -53,22 +53,22 @@ add_filter('mutisite_admin_ip_frontend_ajax_actions', static function (array $ac
 插件初始模式为 `off`。运行以下命令，把示例 IP 换成实际浏览器公网出口 IP。
 
 ```bash
-./scripts/wp.sh admin-ip add 203.0.113.42
-./scripts/wp.sh admin-ip observe
-./scripts/wp.sh admin-ip status
+./scripts-ai/wp.sh admin-ip add 203.0.113.42
+./scripts-ai/wp.sh admin-ip observe
+./scripts-ai/wp.sh admin-ip status
 docker compose logs --tail=100 wordpress
 ```
 
 `observe` 只记录本应拦截的入口类别、站点与可信 IP。用不同真实出口验证网络后台中的 IP、三店登录、
-前台账户、退出、购物车、结账、支付回调及自动化，再执行 `./scripts/wp.sh admin-ip enable`。
+前台账户、退出、购物车、结账、支付回调及自动化，再执行 `./scripts-ai/wp.sh admin-ip enable`。
 从白名单外验证后台拒绝且退出、前台 AJAX 正常。也应测试直连源站和伪造转发头。
 
 ## SSH 恢复
 
-已有地址全失效时，SSH 到主机并进入项目目录，执行 `./scripts/wp.sh admin-ip add 新出口IP`。
-确认登录后可用 `./scripts/wp.sh admin-ip remove 旧IP` 清理。强制模式下至少保留一条名单，
+已有地址全失效时，SSH 到主机并进入项目目录，执行 `./scripts-ai/wp.sh admin-ip add 新出口IP`。
+确认登录后可用 `./scripts-ai/wp.sh admin-ip remove 旧IP` 清理。强制模式下至少保留一条名单，
 后台页面也会阻止删掉当前连接唯一匹配的地址。代理链故障时可先执行
-`./scripts/wp.sh admin-ip disable`，修复后重新观察并启用。
+`./scripts-ai/wp.sh admin-ip disable`，修复后重新观察并启用。
 
 如果 MU 插件报错到 WP-CLI 无法启动，用已验证的版本回滚。需要临时停用时，以下方式可在 SSH 中
 只为 WordPress 服务替换只读挂载。此时后台依赖原有 WordPress 登录权限，修复后立即恢复正常挂载。
